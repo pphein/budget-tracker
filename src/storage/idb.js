@@ -81,14 +81,15 @@ export const getTransactions = async () => {
   return db.getAll('transactions');
 };
 
-export const addTransaction = async ({ type, tag, amount, date, notes, currency, origAmount, attachment, deletedAt, accountId }) => {
+export const getTransaction = async (id) => {
   const db = await getDB();
-  const record = { type, tag, amount: parseFloat(amount), date, notes: notes || '' };
-  if (currency)           record.currency   = currency;
-  if (origAmount != null) record.origAmount  = origAmount;
-  if (attachment)         record.attachment  = attachment;
-  if (deletedAt)          record.deletedAt   = deletedAt;
-  if (accountId)          record.accountId   = accountId;
+  return db.get('transactions', id);
+};
+
+// `record` is already fully built (fields normalized, optionally encrypted)
+// by db.js — this backend just persists it.
+export const addTransaction = async (record) => {
+  const db = await getDB();
   await db.add('transactions', record);
 };
 

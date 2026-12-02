@@ -4,14 +4,14 @@ import { useLanguage } from '../i18n/LanguageContext';
 
 const fmt = (n) => new Intl.NumberFormat().format(Math.round(n));
 
-const AccountsSummary = ({ accounts, transactions, onManage }) => {
+const AccountsSummary = ({ accounts, transactions, onManage, featureReconciliation }) => {
   const { t } = useLanguage();
   const active = accounts.filter((a) => !a.archived);
   if (active.length === 0) return null;
 
-  const balanceFor = (id) =>
+  const balanceFor = (id, clearedOnly) =>
     transactions
-      .filter((tx) => (tx.accountId || 'cash') === id)
+      .filter((tx) => (tx.accountId || 'cash') === id && (!clearedOnly || tx.cleared))
       .reduce((acc, tx) => {
         if (tx.type === 'income')  return acc + parseFloat(tx.amount || 0);
         if (tx.type === 'expense') return acc - parseFloat(tx.amount || 0);
@@ -32,15 +32,23 @@ const AccountsSummary = ({ accounts, transactions, onManage }) => {
       <div className="space-y-2">
         {active.map((a) => {
           const c = getTagColorClasses(a.colorIndex || 0);
-          const balance = balanceFor(a.id);
+          const balance = balanceFor(a.id, false);
+          const clearedBalance = featureReconciliation ? balanceFor(a.id, true) : null;
           return (
             <div key={a.id} className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
                 <span className={`w-2 h-2 rounded-full ${c.dot}`} />
                 {a.name}
               </span>
-              <span className={`text-sm font-semibold ${balance < 0 ? 'text-red-500' : 'text-gray-800 dark:text-gray-100'}`}>
-                {fmt(balance)} MMK
+              <span className="text-right">
+                <span className={`block text-sm font-semibold ${balance < 0 ? 'text-red-500' : 'text-gray-800 dark:text-gray-100'}`}>
+                  {fmt(balance)} MMK
+                </span>
+                {clearedBalance != null && (
+                  <span className="block text-xs text-gray-400 dark:text-gray-500">
+                    Cleared: {fmt(clearedBalance)} MMK
+                  </span>
+                )}
               </span>
             </div>
           );

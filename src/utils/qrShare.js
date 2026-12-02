@@ -1,4 +1,4 @@
-import { getTags, addTag } from '../db';
+import { getTags, addTag, addTransaction } from '../db';
 import { getAccounts, addAccount } from './accounts';
 import { getBudgetLimits, setBudgetLimit } from './budgetLimits';
 
@@ -41,4 +41,47 @@ export const applyQrPayload = async (json) => {
   Object.entries(data.budgetLimits || {}).forEach(([tag, limit]) => setBudgetLimit(tag, limit));
 
   return data;
+};
+
+// ─── Transaction sharing (cross-checking income/expense between app users) ──
+// Separate `kind: 'txns'` discriminator so QRImportModal can tell this apart
+// from the config payload above, which has no `kind` field. Compact keys —
+// amount/attachment/accountId/cleared/fxRate are sender-local or too large
+// for a scannable QR, so only what's meaningful to the recipient is included.
+const TYPE_CODE = { expense: 'e', income: 'i' };
+const TYPE_NAME = { e: 'expense', i: 'income' };
+
+export const buildTxnsQrPayload = (records) => {
+  const payload = {
+    kind: 'txns',
+    v: 1,
+    tx: records.map((r) => {
+      const t = { t: TYPE_CODE[r.type], g: r.tag, a: r.amount, d: (r.date || '').slice(0, 10) };
+      if (r.notes)           t.n = r.notes;
+      if (r.currency)        t.c = r.currency;
+      if (r.origAmount != null) t.o = r.origAmount;
+      return t;
+    }),
+  };
+  const json = JSON.stringify(payload);
+  return { json, tooLarge: new Blob([json]).size > QR_MAX_BYTES };
+};
+
+export const applyTxnsQrPayload = async (json) => {
+  const data = JSON.parse(json);
+  if (data.kind !== 'txns' || data.v !== 1 || !Array.isArray(data.tx)) {
+    throw new Error('Unsupported payload');
+  }
+  for (const t of data.tx) {
+    await addTransaction({
+      type: TYPE_NAME[t.t] || 'expense',
+      tag: t.g,
+      amount: t.a,
+      date: t.d,
+      notes: t.n || '',
+      currency: t.c,
+      origAmount: t.o,
+    });
+  }
+  return data.tx.length;
 };

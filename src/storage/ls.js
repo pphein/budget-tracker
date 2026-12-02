@@ -63,15 +63,13 @@ export const syncDefaultTags = async () => {
 // ── Transactions ───────────────────────────────────────────────────────────────
 export const getTransactions = async () => load('transactions');
 
-export const addTransaction = async ({ type, tag, amount, date, notes, currency, origAmount, attachment, deletedAt, accountId }) => {
+export const getTransaction = async (id) => load('transactions').find((t) => t.id === id);
+
+// `record` is already fully built (fields normalized, optionally encrypted)
+// by db.js — this backend just assigns an id and persists it.
+export const addTransaction = async (record) => {
   const txs = load('transactions');
-  const record = { id: nextId(txs), type, tag, amount: parseFloat(amount), date, notes: notes || '' };
-  if (currency)           record.currency   = currency;
-  if (origAmount != null) record.origAmount  = origAmount;
-  if (attachment)         record.attachment  = attachment;
-  if (deletedAt)          record.deletedAt   = deletedAt;
-  if (accountId)          record.accountId   = accountId;
-  save('transactions', [...txs, record]);
+  save('transactions', [...txs, { ...record, id: nextId(txs) }]);
 };
 
 export const editTransaction = async (id, updates) => {

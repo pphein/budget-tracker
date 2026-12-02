@@ -3,6 +3,7 @@ import { FingerPrintIcon } from '@heroicons/react/24/outline';
 import PinPad from './PinPad';
 import { verifyPin, PIN_LENGTH, MAX_FREE_ATTEMPTS, getFailCount, getLockoutRemaining } from '../utils/pin';
 import { isBiometricEnabled, isWebAuthnSupported, verifyBiometric } from '../utils/webauthn';
+import { unlockEncryption, isUnlocked } from '../utils/dataKey';
 
 const fmt = (ms) => {
   const s = Math.ceil(ms / 1000);
@@ -19,7 +20,10 @@ const PinScreen = ({ onUnlock }) => {
   const [failCount,  setFailCount]  = useState(() => getFailCount());
   const [biometricTrying, setBiometricTrying] = useState(false);
 
-  const biometricAvailable = isWebAuthnSupported() && isBiometricEnabled();
+  // Biometric only works once the data key is already resident in memory —
+  // a fresh page load always needs the PIN first, to unwrap it. See
+  // src/utils/dataKey.js for the key model.
+  const biometricAvailable = isWebAuthnSupported() && isBiometricEnabled() && isUnlocked();
 
   const attemptBiometric = useCallback(async () => {
     if (biometricTrying || getLockoutRemaining() > 0) return;
@@ -64,10 +68,21 @@ const PinScreen = ({ onUnlock }) => {
     if (next.length === PIN_LENGTH) {
       setChecking(true);
       const result = await verifyPin(next);
-      setChecking(false);
       if (result.ok) {
-        onUnlock();
-      } else if (result.remainingMs > 0) {
+        // Only re-derive the data key if it isn't already resident (first
+        // unlock of this page-load session) — a later re-lock within the
+        // same session keeps the key in memory, see biometricAvailable above.
+        const keyOk = isUnlocked() || await unlockEncryption(next);
+        setChecking(false);
+        if (keyOk) {
+          onUnlock();
+        } else {
+          triggerShake('Could not unlock stored data — try restarting the app');
+        }
+        return;
+      }
+      setChecking(false);
+      if (result.remainingMs > 0) {
         setLockoutMs(result.remainingMs);
         setFailCount(getFailCount());
         triggerShake('Too many attempts');

@@ -3,7 +3,7 @@ import { XMarkIcon, ClipboardIcon } from '@heroicons/react/24/outline';
 import { buildQrPayload } from '../utils/qrShare';
 import { useLanguage } from '../i18n/LanguageContext';
 
-const QRShareModal = ({ isOpen, onClose }) => {
+const QRShareModal = ({ isOpen, onClose, title, description, buildPayload }) => {
   const { t } = useLanguage();
   const [dataUrl, setDataUrl] = useState('');
   const [json, setJson] = useState('');
@@ -17,7 +17,7 @@ const QRShareModal = ({ isOpen, onClose }) => {
     setCopied(false);
     (async () => {
       try {
-        const { json: payload, tooLarge: large } = await buildQrPayload();
+        const { json: payload, tooLarge: large } = await (buildPayload || buildQrPayload)();
         setJson(payload);
         setTooLarge(large);
         if (!large) {
@@ -28,7 +28,7 @@ const QRShareModal = ({ isOpen, onClose }) => {
         setError('Could not build share code');
       }
     })();
-  }, [isOpen]);
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isOpen) return null;
 
@@ -43,7 +43,7 @@ const QRShareModal = ({ isOpen, onClose }) => {
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800">
-          <h2 className="text-base font-semibold text-gray-800 dark:text-white">{t('qr.shareTitle')}</h2>
+          <h2 className="text-base font-semibold text-gray-800 dark:text-white">{title || t('qr.shareTitle')}</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
           </button>
@@ -51,7 +51,7 @@ const QRShareModal = ({ isOpen, onClose }) => {
 
         <div className="px-4 py-5 space-y-4">
           <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
-            {t('qr.shareDesc')}
+            {description || t('qr.shareDesc')}
           </p>
 
           {error && <p className="text-sm text-red-500 text-center">{error}</p>}

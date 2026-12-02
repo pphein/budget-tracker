@@ -18,6 +18,7 @@ import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import { COLOR_THEMES } from '../utils/colorTheme';
 import { getGoldApiKey, saveGoldApiKey, fetchWorldGoldPrice } from '../utils/goldPrice';
 import { isPinEnabled, getLockTimeout, setLockTimeout, disablePin } from '../utils/pin';
+import { disableEncryptionAndDecryptAll } from '../utils/dataKey';
 import { isWebAuthnSupported, isBiometricEnabled, registerBiometric, disableBiometric } from '../utils/webauthn';
 import { useLanguage, LANGUAGES } from '../i18n/LanguageContext';
 import { TAX_COUNTRIES } from '../utils/taxCalculator';
@@ -93,6 +94,9 @@ const SettingsModal = ({
   featureDebtTracker,   onToggleFeatureDebtTracker,
   featureNetWorth,      onToggleFeatureNetWorth,
   featureQuickAdd,      onToggleFeatureQuickAdd,
+  featureReconciliation, onToggleFeatureReconciliation,
+  featureEnvelopes,     onToggleFeatureEnvelopes,
+  featureReceiptScan,   onToggleFeatureReceiptScan,
 }) => {
   const { t, lang, setLang } = useLanguage();
   const [pinEnabled,   setPinEnabled]   = useState(false);
@@ -124,8 +128,12 @@ const SettingsModal = ({
     }
   }, [isOpen, goldPrices]);
 
-  const handleTogglePin = () => {
+  const handleTogglePin = async () => {
     if (pinEnabled) {
+      // Must decrypt existing transactions while the data key is still
+      // resident, before disablePin() wipes the key material it was
+      // wrapped under — see src/utils/dataKey.js.
+      await disableEncryptionAndDecryptAll();
       disablePin();
       setPinEnabled(false);
       disableBiometric();
@@ -562,6 +570,33 @@ const SettingsModal = ({
               <p className="text-xs text-gray-400 dark:text-gray-500">Set monthly spending caps per tag</p>
             </div>
             <Toggle enabled={featureBudgetLimits} onToggle={onToggleFeatureBudgetLimits} />
+          </div>
+
+          {/* Envelope Budgeting */}
+          <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
+            <div>
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Envelope Budgeting</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Zero-based: allocate income per tag, carries over monthly</p>
+            </div>
+            <Toggle enabled={featureEnvelopes} onToggle={onToggleFeatureEnvelopes} />
+          </div>
+
+          {/* Receipt Scanning (OCR) */}
+          <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
+            <div>
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Receipt Scanning (OCR)</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Scan a photo to prefill amount/tag/date — on-device, nothing is sent anywhere</p>
+            </div>
+            <Toggle enabled={featureReceiptScan} onToggle={onToggleFeatureReceiptScan} />
+          </div>
+
+          {/* Reconciliation */}
+          <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
+            <div>
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Reconciliation</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Mark transactions cleared against a bank statement</p>
+            </div>
+            <Toggle enabled={featureReconciliation} onToggle={onToggleFeatureReconciliation} />
           </div>
 
           {/* CSV Import */}

@@ -1,29 +1,48 @@
 import React, { useState, useEffect } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { applyQrPayload } from '../utils/qrShare';
+import { applyQrPayload, applyTxnsQrPayload } from '../utils/qrShare';
 import { useLanguage } from '../i18n/LanguageContext';
+
+const intlFmt = new Intl.NumberFormat();
 
 const QRImportModal = ({ isOpen, onClose, onImported }) => {
   const { t } = useLanguage();
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [txnPreview, setTxnPreview] = useState(null); // parsed { tx: [...] } once a txns payload is detected
 
   useEffect(() => {
-    if (isOpen) { setText(''); setError(''); setBusy(false); }
+    if (isOpen) { setText(''); setError(''); setBusy(false); setTxnPreview(null); }
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const handleTextChange = (value) => {
+    setText(value);
+    setError('');
+    if (!value.trim()) { setTxnPreview(null); return; }
+    try {
+      const data = JSON.parse(value.trim());
+      setTxnPreview(data.kind === 'txns' && Array.isArray(data.tx) ? data : null);
+    } catch {
+      setTxnPreview(null);
+    }
+  };
 
   const handleImport = async () => {
     setBusy(true);
     setError('');
     try {
-      await applyQrPayload(text.trim());
-      onImported?.();
+      if (txnPreview) {
+        await applyTxnsQrPayload(text.trim());
+      } else {
+        await applyQrPayload(text.trim());
+      }
+      onImported?.(txnPreview ? 'txns' : 'config');
       onClose();
     } catch {
-      setError('That doesn\'t look like a valid setup code');
+      setError(txnPreview ? 'Could not import these transactions' : 'That doesn\'t look like a valid setup code');
     } finally {
       setBusy(false);
     }
@@ -42,22 +61,54 @@ const QRImportModal = ({ isOpen, onClose, onImported }) => {
 
         <div className="px-4 py-5 space-y-4">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            {t('qr.importDesc')}
+            {txnPreview
+              ? 'Paste the text copied from another device\'s "Share Transactions" screen. This adds the listed transactions to your own list.'
+              : t('qr.importDesc')}
           </p>
           <textarea
             value={text}
-            onChange={(e) => { setText(e.target.value); setError(''); }}
+            onChange={(e) => handleTextChange(e.target.value)}
             rows={5}
             placeholder={t('qr.importPlaceholder')}
             className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none focus:border-[var(--primary-400)] font-mono"
           />
+
+          {txnPreview && (
+            <div className="overflow-x-auto">
+              <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
+                Preview ({txnPreview.tx.length} transaction{txnPreview.tx.length !== 1 ? 's' : ''})
+              </p>
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr className="bg-gray-50 dark:bg-gray-800">
+                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-left">Tag</th>
+                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-right">Amount</th>
+                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-left">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {txnPreview.tx.slice(0, 5).map((row, i) => (
+                    <tr key={i}>
+                      <td className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-gray-600 dark:text-gray-400">{row.g}</td>
+                      <td className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-right text-gray-600 dark:text-gray-400">{intlFmt.format(row.a)}</td>
+                      <td className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-gray-600 dark:text-gray-400 whitespace-nowrap">{row.d}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {txnPreview.tx.length > 5 && (
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">…and {txnPreview.tx.length - 5} more</p>
+              )}
+            </div>
+          )}
+
           {error && <p className="text-xs text-red-500 text-center">{error}</p>}
           <button
             onClick={handleImport}
             disabled={busy || !text.trim()}
             className="w-full py-3 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-semibold disabled:opacity-40"
           >
-            {busy ? 'Importing…' : t('qr.import')}
+            {busy ? 'Importing…' : txnPreview ? `Import ${txnPreview.tx.length} transaction${txnPreview.tx.length !== 1 ? 's' : ''}` : t('qr.import')}
           </button>
         </div>
       </div>

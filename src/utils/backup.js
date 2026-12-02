@@ -5,9 +5,9 @@
  * credentials, and disposable price/rate caches.
  */
 import { getTags, getTransactions, addTag, addTransaction, clearTags, clearTransactions } from '../db';
+import { PBKDF2_ITERATIONS, bytesToBase64, base64ToBytes, deriveKey } from './cryptoCommon';
 
 export const BACKUP_VERSION = 1;
-const PBKDF2_ITERATIONS = 250000;
 const SALT_BYTES = 16;
 const IV_BYTES = 12;
 
@@ -33,39 +33,7 @@ const INCLUDED_STRING_KEYS = [
   'featureDebtTracker', 'featureNetWorth', 'featureQuickAdd', 'language',
 ];
 
-// ─── base64 helpers (chunked — avoids call-stack overflow on large payloads,
-// e.g. transactions carrying base64 photo attachments) ─────────────────────
-const CHUNK = 0x8000;
-
-const bytesToBase64 = (bytes) => {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(binary);
-};
-
-const base64ToBytes = (b64) => {
-  const binary = atob(b64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-};
-
 // ─── crypto ─────────────────────────────────────────────────────────────────
-const deriveKey = async (password, saltBytes, iterations, usages) => {
-  const baseKey = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
-  );
-  return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
-    baseKey,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    usages
-  );
-};
-
 const encryptJSON = async (data, password) => {
   const saltBytes = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
   const ivBytes = crypto.getRandomValues(new Uint8Array(IV_BYTES));

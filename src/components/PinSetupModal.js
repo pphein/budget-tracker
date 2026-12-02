@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import PinPad from './PinPad';
 import { setPin as savePin, verifyPin, PIN_LENGTH } from '../utils/pin';
+import { setupEncryption, rewrapEncryption } from '../utils/dataKey';
+import { getTransactions, editTransaction } from '../db';
 
 /**
  * mode='setup'  — set a new PIN (enter × 2)
@@ -43,7 +45,7 @@ const PinSetupModal = ({ isOpen, onClose, mode = 'setup', onSuccess }) => {
 
     // — Verify step (change mode): check current PIN —
     if (step === 'verify') {
-      const ok = await verifyPin(next);
+      const { ok } = await verifyPin(next);
       if (ok) {
         setStep('enter');
         setDigits('');
@@ -67,6 +69,15 @@ const PinSetupModal = ({ isOpen, onClose, mode = 'setup', onSuccess }) => {
     if (next === newPin) {
       setSaving(true);
       await savePin(next);
+      if (mode === 'setup') {
+        await setupEncryption(next);
+        // Migrate any pre-existing plaintext transactions — re-saving each
+        // through the now-encryption-aware write path encrypts it.
+        const existing = await getTransactions();
+        await Promise.all(existing.map((t) => editTransaction(t.id, {})));
+      } else {
+        await rewrapEncryption(next);
+      }
       setSaving(false);
       onSuccess?.();
       onClose();
@@ -75,7 +86,7 @@ const PinSetupModal = ({ isOpen, onClose, mode = 'setup', onSuccess }) => {
       setStep('enter');
       setNewPin('');
     }
-  }, [digits, step, newPin, saving, onSuccess, onClose]);
+  }, [digits, step, newPin, saving, mode, onSuccess, onClose]);
 
   // Hardware keyboard support
   useEffect(() => {

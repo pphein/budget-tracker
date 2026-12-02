@@ -34,13 +34,14 @@ const DateBtn = forwardRef(({ value, onClick, className }, ref) => (
   </button>
 ));
 
-const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, accounts, featureAccounts }) => {
+const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, accounts, featureAccounts, featureReconciliation }) => {
   const [amount,     setAmount]     = useState('');
   const [tag,        setTag]        = useState('');
   const [date,       setDate]       = useState(null);
   const [notes,      setNotes]      = useState('');
   const [attachment, setAttachment] = useState('');
   const [accountId,  setAccountId]  = useState('cash');
+  const [cleared,    setCleared]    = useState(false);
   const attachInputRef = useRef(null);
 
   useEffect(() => {
@@ -51,12 +52,13 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
       setNotes(transaction.notes ?? '');
       setAttachment(transaction.attachment ?? '');
       setAccountId(transaction.accountId ?? 'cash');
+      setCleared(!!transaction.cleared);
     }
   }, [transaction]);
 
   const handleSave = () => {
     if (!amount) return;
-    onSave(transaction.id, { amount: parseFloat(amount), tag, date: date?.toISOString(), notes, attachment, accountId });
+    onSave(transaction.id, { amount: parseFloat(amount), tag, date: date?.toISOString(), notes, attachment, accountId, cleared });
     onClose();
   };
 
@@ -128,6 +130,19 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
               className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500"
             />
           </div>
+
+          {/* Reconciliation */}
+          {featureReconciliation && (
+            <label className="flex items-center gap-2.5 px-3 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={cleared}
+                onChange={(e) => setCleared(e.target.checked)}
+                className="w-4 h-4 rounded accent-[var(--primary-500)]"
+              />
+              <span className="text-sm text-gray-700 dark:text-gray-200">Cleared (reconciled with bank)</span>
+            </label>
+          )}
 
           {/* Attachment */}
           <div>

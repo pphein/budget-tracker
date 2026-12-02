@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, forwardRef } from 'react';
 import { Cog6ToothIcon, ArrowDownTrayIcon } from '@heroicons/react/20/solid';
-import { ChevronRightIcon, MagnifyingGlassIcon, XMarkIcon, CameraIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon, MagnifyingGlassIcon, XMarkIcon, CameraIcon, DocumentMagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -37,6 +37,10 @@ import { getCachedRates, saveRates, fetchExchangeRates } from './utils/exchangeR
 import { getTaxSettings, saveTaxSettings } from './utils/taxCalculator';
 import { isPinEnabled, shouldLockNow, recordActivity } from './utils/pin';
 import { getBudgetLimits } from './utils/budgetLimits';
+import { buildTxnsQrPayload } from './utils/qrShare';
+import { getEnvelopeAllocations, monthKeyOf } from './utils/envelopes';
+import EnvelopeProgress from './components/EnvelopeProgress';
+import EnvelopeBudgetModal from './components/EnvelopeBudgetModal';
 import { processDueRecurring } from './utils/recurring';
 import { getAccounts, addAccount, archiveAccount, unarchiveAccount, deleteAccount, DEFAULT_ACCOUNT_ID } from './utils/accounts';
 import { getDebts, addDebt, deleteDebt, logPayment } from './utils/debts';
@@ -47,6 +51,7 @@ import NetWorthCard from './components/NetWorthCard';
 import NetWorthModal from './components/NetWorthModal';
 import HealthScoreCard from './components/HealthScoreCard';
 import { parseQuickAdd } from './utils/quickAdd';
+import { parseReceiptText } from './utils/receiptParse';
 import QRShareModal from './components/QRShareModal';
 import QRImportModal from './components/QRImportModal';
 import { useLanguage } from './i18n/LanguageContext';
@@ -167,15 +172,23 @@ const App = () => {
   const [featureDebtTracker,  setFeatureDebtTracker]  = useState(() => localStorage.getItem('featureDebtTracker')  === 'true');
   const [featureNetWorth,     setFeatureNetWorth]     = useState(() => localStorage.getItem('featureNetWorth')     === 'true');
   const [featureQuickAdd,     setFeatureQuickAdd]     = useState(() => localStorage.getItem('featureQuickAdd')     === 'true');
+  const [featureReconciliation, setFeatureReconciliation] = useState(() => localStorage.getItem('featureReconciliation') === 'true');
+  const [featureReceiptScan, setFeatureReceiptScan] = useState(() => localStorage.getItem('featureReceiptScan') === 'true');
+  const [isScanning, setIsScanning] = useState(false);
   const [taxSettings, setTaxSettings]         = useState(getTaxSettings);
   const [notes, setNotes]                     = useState('');
   const [budgetLimits, setBudgetLimits]       = useState(() => getBudgetLimits());
+  const [featureEnvelopes, setFeatureEnvelopes] = useState(() => localStorage.getItem('featureEnvelopes') === 'true');
+  const [envelopeAllocations, setEnvelopeAllocations] = useState(() => getEnvelopeAllocations());
   const [isRecurringOpen, setIsRecurringOpen]         = useState(false);
   const [isBudgetLimitsOpen, setIsBudgetLimitsOpen]   = useState(false);
+  const [isEnvelopeModalOpen, setIsEnvelopeModalOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
 
-  // PIN / lock
-  const [isLocked, setIsLocked]               = useState(false);
+  // PIN / lock — lazy-init so isLocked is already correct on the very first
+  // render, before any other mount effect (data load, recurring processing)
+  // can run against undecrypted/unavailable data.
+  const [isLocked, setIsLocked]               = useState(() => isPinEnabled());
   const [isPinSetupOpen, setIsPinSetupOpen]   = useState(false);
   const [pinSetupMode, setPinSetupMode]       = useState('setup'); // 'setup' | 'change'
 
@@ -208,6 +221,7 @@ const App = () => {
   const [isRestoreOpen, setIsRestoreOpen]   = useState(false);
   const [isTrashOpen, setIsTrashOpen]       = useState(false);
   const [isQrShareOpen, setIsQrShareOpen]   = useState(false);
+  const [shareTxnRecords, setShareTxnRecords] = useState(null);
   const [isQrImportOpen, setIsQrImportOpen] = useState(false);
   const [isAccountsOpen, setIsAccountsOpen] = useState(false);
   const [isDebtTrackerOpen, setIsDebtTrackerOpen] = useState(false);
@@ -219,12 +233,10 @@ const App = () => {
   const touchStartY   = useRef(null);
   const isScrolling   = useRef(false);
   const attachInputRef = useRef(null);
+  const scanInputRef = useRef(null);
 
   // ─── PIN lock ─────────────────────────────────────────────────────────────
-  // Lock on mount if PIN is enabled
-  useEffect(() => {
-    if (isPinEnabled()) setIsLocked(true);
-  }, []);
+  // (initial lock state is set lazily above, in time for the first render)
 
   // Lock on visibility restore if auto-lock timeout has elapsed
   useEffect(() => {
@@ -258,8 +270,14 @@ const App = () => {
   const handleRestore = () => setIsRestoreOpen(true);
   const handleOpenTrash = () => setIsTrashOpen(true);
   const handleOpenQrShare = () => setIsQrShareOpen(true);
+  const handleShareSelectedTransactions = (records) => setShareTxnRecords(records);
   const handleOpenQrImport = () => setIsQrImportOpen(true);
-  const handleQrImported = async () => {
+  const handleQrImported = async (kind) => {
+    if (kind === 'txns') {
+      await refreshTransactions();
+      showToast('Transactions imported');
+      return;
+    }
     await reloadTags();
     setAccounts(getAccounts());
     setBudgetLimits(getBudgetLimits());
@@ -337,14 +355,56 @@ const App = () => {
   const handleToggleFeatureDebtTracker  = (val) => { setFeatureDebtTracker(val);  localStorage.setItem('featureDebtTracker',  val); };
   const handleToggleFeatureNetWorth     = (val) => { setFeatureNetWorth(val);     localStorage.setItem('featureNetWorth',     val); };
   const handleToggleFeatureQuickAdd     = (val) => { setFeatureQuickAdd(val);     localStorage.setItem('featureQuickAdd',     val); };
+  const handleToggleFeatureReconciliation = (val) => { setFeatureReconciliation(val); localStorage.setItem('featureReconciliation', val); };
+  const handleToggleFeatureReceiptScan = (val) => { setFeatureReceiptScan(val); localStorage.setItem('featureReceiptScan', val); };
+
+  const handleScanReceipt = async (file) => {
+    if (!file) return;
+    setActiveTab('expense'); // receipts are always expenses; the tag list and saved type follow the active tab
+    setIsScanning(true);
+    try {
+      const [{ createWorker }, compressed] = await Promise.all([
+        import('tesseract.js'),
+        compressImage(file).catch(() => ''),
+      ]);
+      const worker = await createWorker('eng');
+      const { data: { text } } = await worker.recognize(file);
+      await worker.terminate();
+
+      const expenseTags = allTags.filter((tg) => tg.type === 'expense');
+      const parsed = parseReceiptText(text, expenseTags);
+
+      if (parsed.amount != null) setAmount(String(parsed.amount));
+      if (parsed.date) setDate(new Date(parsed.date));
+      if (parsed.tag) setTag(parsed.tag);
+      if (parsed.merchantLine) setNotes(parsed.merchantLine);
+      if (compressed) setAttachment(compressed);
+
+      showToast(parsed.amount != null
+        ? 'Receipt scanned — review before saving'
+        : "Couldn't read the amount — please check");
+    } catch {
+      showInfo('Could not read this receipt. Try a clearer photo.');
+    } finally {
+      setIsScanning(false);
+    }
+  };
+  const handleToggleFeatureEnvelopes    = (val) => { setFeatureEnvelopes(val);    localStorage.setItem('featureEnvelopes',    val); };
+
+  const handleToggleCleared = async (record) => {
+    await editTransaction(record.id, { cleared: !record.cleared });
+    await refreshTransactions();
+  };
 
   const handleTaxSettingsChange = (updated) => {
     const saved = saveTaxSettings(updated);
     setTaxSettings(saved);
   };
 
-  // Process due recurring transactions on mount
+  // Process due recurring transactions once unlocked (must not run before
+  // the data key is available — see dataKey.js / the isLocked lazy-init above)
   useEffect(() => {
+    if (isLocked) return;
     const toCreate = processDueRecurring();
     if (toCreate.length === 0) return;
     Promise.all(toCreate.map((tx) => addTransaction(tx)))
@@ -353,7 +413,7 @@ const App = () => {
         showToast(`${toCreate.length} recurring transaction${toCreate.length > 1 ? 's' : ''} added`);
       })
       .catch(console.error);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isLocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Check overdue reminders on mount
   useEffect(() => {
@@ -467,7 +527,10 @@ const App = () => {
     setLoading(false);
   };
 
-  useEffect(() => { loadAll(); }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (isLocked) return;
+    loadAll();
+  }, [activeTab, isLocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── Touch swipe ──────────────────────────────────────────────────────────
   const handleTouchStart = (e) => {
@@ -522,6 +585,7 @@ const App = () => {
       type: activeTab, tag, amount: storedAmount, date: date.toISOString(), notes,
       currency:    isForeign ? txCurrency  : undefined,
       origAmount:  isForeign ? enteredAmt  : undefined,
+      fxRate:      isForeign ? storedAmount / enteredAmt : undefined,
       attachment:  attachment || undefined,
       accountId:   selectedAccountId || DEFAULT_ACCOUNT_ID,
     });
@@ -932,7 +996,7 @@ const App = () => {
                     onChange={(e) => setTxCurrency(e.target.value)}
                     className="px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none"
                   >
-                    {['MMK', 'USD', ...Object.keys(exchangeRates.rates).filter((c) => c !== 'MMK')].map((c) => (
+                    {['MMK', 'USD', ...Object.keys(exchangeRates.rates).filter((c) => c !== 'MMK' && c !== 'USD')].map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
@@ -1007,6 +1071,30 @@ const App = () => {
                     e.target.value = '';
                   }}
                 />
+                {featureReceiptScan && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => scanInputRef.current?.click()}
+                      disabled={isScanning}
+                      className="p-2 rounded-lg border flex-shrink-0 border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500 disabled:opacity-40"
+                      title="Scan receipt"
+                    >
+                      <DocumentMagnifyingGlassIcon className={`w-5 h-5 ${isScanning ? 'animate-pulse' : ''}`} />
+                    </button>
+                    <input
+                      ref={scanInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        handleScanReceipt(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </>
+                )}
               </div>
 
               {/* Attachment preview */}
@@ -1065,7 +1153,7 @@ const App = () => {
               )}
 
               {/* Row 4: Quick actions (only show enabled add-ons) */}
-              {(featureRecurring || featureSplit || featureTemplates || (featureBudgetLimits && activeTab === 'expense') || featureCSVImport) && (
+              {(featureRecurring || featureSplit || featureTemplates || (featureBudgetLimits && activeTab === 'expense') || (featureEnvelopes && activeTab === 'expense') || featureCSVImport) && (
                 <div className="flex flex-wrap gap-2 pt-0.5 pb-1">
                   {featureRecurring && (
                     <button onClick={() => setIsRecurringOpen(true)}
@@ -1091,6 +1179,12 @@ const App = () => {
                       Budget Limits
                     </button>
                   )}
+                  {featureEnvelopes && activeTab === 'expense' && (
+                    <button onClick={() => setIsEnvelopeModalOpen(true)}
+                      className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs font-medium active:bg-gray-200 dark:active:bg-gray-700">
+                      Envelopes
+                    </button>
+                  )}
                   {featureCSVImport && (
                     <button onClick={() => setIsCSVOpen(true)}
                       className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs font-medium active:bg-gray-200 dark:active:bg-gray-700">
@@ -1111,8 +1205,16 @@ const App = () => {
               </div>
             )}
 
-            {/* Budget progress — expense tab only, when feature enabled */}
-            {activeTab === 'expense' && featureBudgetLimits && (
+            {/* Budget/envelope progress — expense tab only, when a feature is enabled.
+                Envelope mode takes precedence when both are on. */}
+            {activeTab === 'expense' && featureEnvelopes && (
+              <EnvelopeProgress
+                monthKey={monthKeyOf(new Date().toISOString())}
+                transactions={transactions}
+                allocations={envelopeAllocations}
+              />
+            )}
+            {activeTab === 'expense' && !featureEnvelopes && featureBudgetLimits && (
               <BudgetProgress
                 expenseByTag={transactions
                   .filter((t) => t.type === 'expense' && matchesFilter(t.date))
@@ -1163,6 +1265,9 @@ const App = () => {
                   handleDeleteTransaction={handleDeleteClick}
                   handleEditTransaction={handleEditTransaction}
                   formatDateTime={formatDate}
+                  featureReconciliation={featureReconciliation}
+                  onToggleCleared={handleToggleCleared}
+                  onShareSelected={handleShareSelectedTransactions}
                 />
               )}
             </div>
@@ -1183,7 +1288,7 @@ const App = () => {
           <SpendingInsights transactions={transactions} />
           <HabitsCard transactions={transactions} />
           {featureAccounts && (
-            <AccountsSummary accounts={accounts} transactions={transactions} onManage={() => setIsAccountsOpen(true)} />
+            <AccountsSummary accounts={accounts} transactions={transactions} onManage={() => setIsAccountsOpen(true)} featureReconciliation={featureReconciliation} />
           )}
 
           <SavingsGoals goals={goals} transactions={transactions} onManage={() => setIsGoalsOpen(true)} />
@@ -1383,6 +1488,9 @@ const App = () => {
         featureDebtTracker={featureDebtTracker}     onToggleFeatureDebtTracker={handleToggleFeatureDebtTracker}
         featureNetWorth={featureNetWorth}           onToggleFeatureNetWorth={handleToggleFeatureNetWorth}
         featureQuickAdd={featureQuickAdd}           onToggleFeatureQuickAdd={handleToggleFeatureQuickAdd}
+        featureReconciliation={featureReconciliation} onToggleFeatureReconciliation={handleToggleFeatureReconciliation}
+        featureEnvelopes={featureEnvelopes}         onToggleFeatureEnvelopes={handleToggleFeatureEnvelopes}
+        featureReceiptScan={featureReceiptScan}     onToggleFeatureReceiptScan={handleToggleFeatureReceiptScan}
       />
 
       <PinSetupModal
@@ -1411,6 +1519,7 @@ const App = () => {
         tags={allTags.filter((t) => t.type === (editingTx?.type || activeTab))}
         accounts={accounts}
         featureAccounts={featureAccounts}
+        featureReconciliation={featureReconciliation}
       />
 
       <DeleteConfirmModal
@@ -1433,6 +1542,17 @@ const App = () => {
         onClose={() => setIsBudgetLimitsOpen(false)}
         expenseTags={allTags.filter((t) => t.type === 'expense')}
         onChange={(updated) => setBudgetLimits(updated)}
+      />
+
+      <EnvelopeBudgetModal
+        isOpen={isEnvelopeModalOpen}
+        onClose={() => setIsEnvelopeModalOpen(false)}
+        expenseTags={allTags.filter((t) => t.type === 'expense')}
+        monthKey={monthKeyOf(new Date().toISOString())}
+        income={transactions
+          .filter((t) => t.type === 'income' && monthKeyOf(t.date) === monthKeyOf(new Date().toISOString()))
+          .reduce((s, t) => s + parseFloat(t.amount || 0), 0)}
+        onChange={(updated) => setEnvelopeAllocations(updated)}
       />
 
       <SavingsGoalsModal
@@ -1516,6 +1636,14 @@ const App = () => {
       <QRShareModal
         isOpen={isQrShareOpen}
         onClose={() => setIsQrShareOpen(false)}
+      />
+
+      <QRShareModal
+        isOpen={!!shareTxnRecords}
+        onClose={() => setShareTxnRecords(null)}
+        title="Share Transactions"
+        description="Have the other person paste this code into Import to add these to their own list"
+        buildPayload={() => buildTxnsQrPayload(shareTxnRecords || [])}
       />
 
       <QRImportModal
