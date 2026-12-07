@@ -63,6 +63,14 @@ const KEYWORD_TAGS = [
   [['cinema', 'movie', 'theatre', 'theater'], 'Entertainment'],
   [['gym', 'fitness'], 'Gym'],
   [['pet shop', 'veterinary', 'vet clinic'], 'Pet Care'],
+  // Income-side keywords — only relevant to parseStatementLines below, since a
+  // single scanned receipt (parseReceiptText) is always an expense.
+  [['salary', 'payroll'], 'Salary'],
+  [['freelance', 'contract work'], 'Freelance'],
+  [['bonus'], 'Bonus'],
+  [['interest'], 'Interest'],
+  [['refund'], 'Refund'],
+  [['gift'], 'Gift'],
 ];
 
 const extractTag = (text, tags) => {
@@ -86,4 +94,89 @@ export const parseReceiptText = (text, tags) => {
     tag: extractTag(text, tags),
     merchantLine: lines[0] || null,
   };
+};
+
+// ─── Multi-line statements (bank/wallet exports with one row per transaction) ──
+// A single receipt has one total; a statement has a date on *every* line. Match
+// per-line so each row's own date/amount/description can be pulled out, rather
+// than the single whole-text scan parseReceiptText does.
+const LINE_DATE_PATTERNS = [
+  { re: /(\d{4})-(\d{1,2})-(\d{1,2})/, build: (m) => new Date(+m[1], +m[2] - 1, +m[3]) },          // 2026-12-02
+  { re: /(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/, build: (m) => new Date(+m[3], +m[2] - 1, +m[1]) },  // 02/12/2026 (DD/MM/YYYY)
+  { re: /(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})/i, build: (m) => new Date(`${m[1]} ${m[2]} ${m[3]}`) }, // 02 Dec 2026
+];
+
+const INCOME_HINTS  = ['salary', 'received', 'deposit', 'refund', 'income', 'credit', 'bonus', 'interest', 'transfer from', 'payment received'];
+const EXPENSE_HINTS = ['purchase', 'payment to', 'withdrawal', 'debit', 'transfer to', 'bill', 'fee', 'charge', 'spent', 'pos '];
+
+// Statement rows usually end with the amount (last column); prefer the last
+// valid number on the line and read a leading +/- as an explicit sign.
+// `dateSpan` excludes the digits already claimed by the date match itself —
+// otherwise a line with nothing but a date (no real amount) misreads its own
+// day/month/year as a bogus amount.
+const lineAmount = (line, dateSpan) => {
+  const matches = [...line.matchAll(NUMBER_RE)];
+  for (let i = matches.length - 1; i >= 0; i--) {
+    const idx = matches[i].index;
+    const raw = matches[i][0];
+    if (dateSpan && idx >= dateSpan[0] && idx < dateSpan[1]) continue;
+    const n = parseFloat(raw.replace(/,/g, ''));
+    if (isNaN(n) || n <= 0) continue;
+    const before = line.slice(Math.max(0, idx - 1), idx);
+    const explicitSign = before === '-' ? 'expense' : before === '+' ? 'income' : null;
+    return { amount: n, raw, explicitSign };
+  }
+  return null;
+};
+
+const guessLineType = (line, explicitSign) => {
+  if (explicitSign) return explicitSign;
+  const lower = line.toLowerCase();
+  if (/\bcr\b/.test(lower) || INCOME_HINTS.some((k) => lower.includes(k))) return 'income';
+  if (/\bdr\b/.test(lower) || EXPENSE_HINTS.some((k) => lower.includes(k))) return 'expense';
+  return null;
+};
+
+// Returns one row per line that looks like a statement entry (has both a date
+// and an amount). Empty array means "this doesn't look like a statement" —
+// the caller should fall back to parseReceiptText for a single-total receipt.
+export const parseStatementLines = (text, tags) => {
+  if (!text || !text.trim()) return [];
+  const rawLines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const results = [];
+
+  for (const line of rawLines) {
+    let dateMatch = null, dateBuild = null;
+    for (const { re, build } of LINE_DATE_PATTERNS) {
+      const m = line.match(re);
+      if (m) { dateMatch = m; dateBuild = build; break; }
+    }
+    if (!dateMatch) continue;
+
+    const dateSpan = [dateMatch.index, dateMatch.index + dateMatch[0].length];
+    const amt = lineAmount(line, dateSpan);
+    if (!amt) continue;
+
+    const d = dateBuild(dateMatch);
+    if (isNaN(d)) continue;
+
+    const type = guessLineType(line, amt.explicitSign) || 'expense';
+    const notes = line
+      .replace(dateMatch[0], '')
+      .replace(amt.raw, '')
+      .replace(/[-+]/g, ' ')
+      .replace(/\b(dr|cr)\b/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+
+    results.push({
+      date: d.toISOString(),
+      amount: amt.amount,
+      type,
+      tag: extractTag(line, (tags || []).filter((t) => t.type === type)),
+      notes: notes || '',
+    });
+  }
+
+  return results;
 };

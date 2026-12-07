@@ -412,7 +412,7 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
               Done
             </button>
             <button
-              onClick={() => onShareSelected?.(selectedRecords)}
+              onClick={() => { onShareSelected?.(selectedRecords); exitSelectMode(); }}
               disabled={sharePayload?.tooLarge}
               className="flex-1 py-2.5 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-medium disabled:opacity-40"
             >

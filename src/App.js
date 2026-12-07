@@ -51,9 +51,10 @@ import NetWorthCard from './components/NetWorthCard';
 import NetWorthModal from './components/NetWorthModal';
 import HealthScoreCard from './components/HealthScoreCard';
 import { parseQuickAdd } from './utils/quickAdd';
-import { parseReceiptText } from './utils/receiptParse';
+import { parseReceiptText, parseStatementLines } from './utils/receiptParse';
 import QRShareModal from './components/QRShareModal';
 import QRImportModal from './components/QRImportModal';
+import BatchReceiptModal from './components/BatchReceiptModal';
 import { useLanguage } from './i18n/LanguageContext';
 import GoldPriceBar from './components/GoldPriceBar';
 import ExchangeRateBar from './components/ExchangeRateBar';
@@ -166,6 +167,7 @@ const App = () => {
   const [featureTemplates,    setFeatureTemplates]    = useState(() => localStorage.getItem('featureTemplates')    === 'true');
   const [featureBudgetLimits, setFeatureBudgetLimits] = useState(() => localStorage.getItem('featureBudgetLimits') === 'true');
   const [featureCSVImport,    setFeatureCSVImport]    = useState(() => localStorage.getItem('featureCSVImport')    === 'true');
+  const [featureQrImport,     setFeatureQrImport]     = useState(() => localStorage.getItem('featureQrImport')     === 'true');
   const [featureSearchNotes,  setFeatureSearchNotes]  = useState(() => localStorage.getItem('featureSearchNotes')  === 'true');
   const [featureTagFilter,    setFeatureTagFilter]    = useState(() => localStorage.getItem('featureTagFilter')    === 'true');
   const [featureAccounts,     setFeatureAccounts]     = useState(() => localStorage.getItem('featureAccounts')     === 'true');
@@ -175,6 +177,7 @@ const App = () => {
   const [featureReconciliation, setFeatureReconciliation] = useState(() => localStorage.getItem('featureReconciliation') === 'true');
   const [featureReceiptScan, setFeatureReceiptScan] = useState(() => localStorage.getItem('featureReceiptScan') === 'true');
   const [isScanning, setIsScanning] = useState(false);
+  const [batchReceiptRows, setBatchReceiptRows] = useState(null);
   const [taxSettings, setTaxSettings]         = useState(getTaxSettings);
   const [notes, setNotes]                     = useState('');
   const [budgetLimits, setBudgetLimits]       = useState(() => getBudgetLimits());
@@ -349,6 +352,7 @@ const App = () => {
   const handleToggleFeatureTemplates    = (val) => { setFeatureTemplates(val);    localStorage.setItem('featureTemplates',    val); };
   const handleToggleFeatureBudgetLimits = (val) => { setFeatureBudgetLimits(val); localStorage.setItem('featureBudgetLimits', val); };
   const handleToggleFeatureCSVImport    = (val) => { setFeatureCSVImport(val);    localStorage.setItem('featureCSVImport',    val); };
+  const handleToggleFeatureQrImport      = (val) => { setFeatureQrImport(val);     localStorage.setItem('featureQrImport',     val); };
   const handleToggleFeatureSearchNotes  = (val) => { setFeatureSearchNotes(val);  localStorage.setItem('featureSearchNotes',  val); if (!val) setSearchQuery(''); };
   const handleToggleFeatureTagFilter    = (val) => { setFeatureTagFilter(val);    localStorage.setItem('featureTagFilter',    val); if (!val) setSelectedTags([]); };
   const handleToggleFeatureAccounts     = (val) => { setFeatureAccounts(val);     localStorage.setItem('featureAccounts',     val); };
@@ -360,7 +364,6 @@ const App = () => {
 
   const handleScanReceipt = async (file) => {
     if (!file) return;
-    setActiveTab('expense'); // receipts are always expenses; the tag list and saved type follow the active tab
     setIsScanning(true);
     try {
       const [{ createWorker }, compressed] = await Promise.all([
@@ -371,6 +374,17 @@ const App = () => {
       const { data: { text } } = await worker.recognize(file);
       await worker.terminate();
 
+      // A statement/export has a date on every line; a single receipt has
+      // one total. >=2 line matches means this is a batch of transactions,
+      // not one receipt — hand it to the review table instead of the form.
+      const statementRows = parseStatementLines(text, allTags);
+      if (statementRows.length >= 2) {
+        setBatchReceiptRows(statementRows);
+        showToast(`Found ${statementRows.length} transactions — review before importing`);
+        return;
+      }
+
+      setActiveTab('expense'); // a single receipt is always an expense; the tag list and saved type follow the active tab
       const expenseTags = allTags.filter((tg) => tg.type === 'expense');
       const parsed = parseReceiptText(text, expenseTags);
 
@@ -388,6 +402,13 @@ const App = () => {
     } finally {
       setIsScanning(false);
     }
+  };
+
+  const handleImportBatchReceipt = async (rows) => {
+    await Promise.all(rows.map((r) => addTransaction({ accountId: selectedAccountId || DEFAULT_ACCOUNT_ID, ...r })));
+    await refreshTransactions();
+    setBatchReceiptRows(null);
+    showToast(`${rows.length} transactions imported`);
   };
   const handleToggleFeatureEnvelopes    = (val) => { setFeatureEnvelopes(val);    localStorage.setItem('featureEnvelopes',    val); };
 
@@ -1153,7 +1174,7 @@ const App = () => {
               )}
 
               {/* Row 4: Quick actions (only show enabled add-ons) */}
-              {(featureRecurring || featureSplit || featureTemplates || (featureBudgetLimits && activeTab === 'expense') || (featureEnvelopes && activeTab === 'expense') || featureCSVImport) && (
+              {(featureRecurring || featureSplit || featureTemplates || (featureBudgetLimits && activeTab === 'expense') || (featureEnvelopes && activeTab === 'expense') || featureCSVImport || featureQrImport) && (
                 <div className="flex flex-wrap gap-2 pt-0.5 pb-1">
                   {featureRecurring && (
                     <button onClick={() => setIsRecurringOpen(true)}
@@ -1189,6 +1210,12 @@ const App = () => {
                     <button onClick={() => setIsCSVOpen(true)}
                       className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs font-medium active:bg-gray-200 dark:active:bg-gray-700">
                       Import CSV
+                    </button>
+                  )}
+                  {featureQrImport && (
+                    <button onClick={() => setIsQrImportOpen(true)}
+                      className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs font-medium active:bg-gray-200 dark:active:bg-gray-700">
+                      Import via QR
                     </button>
                   )}
                 </div>
@@ -1481,6 +1508,7 @@ const App = () => {
         featureTemplates={featureTemplates}         onToggleFeatureTemplates={handleToggleFeatureTemplates}
         featureBudgetLimits={featureBudgetLimits}   onToggleFeatureBudgetLimits={handleToggleFeatureBudgetLimits}
         featureCSVImport={featureCSVImport}         onToggleFeatureCSVImport={handleToggleFeatureCSVImport}
+        featureQrImport={featureQrImport}           onToggleFeatureQrImport={handleToggleFeatureQrImport}
         featureSearchNotes={featureSearchNotes}     onToggleFeatureSearchNotes={handleToggleFeatureSearchNotes}
         featureTagFilter={featureTagFilter}         onToggleFeatureTagFilter={handleToggleFeatureTagFilter}
         featureAccounts={featureAccounts}           onToggleFeatureAccounts={handleToggleFeatureAccounts}
@@ -1650,6 +1678,14 @@ const App = () => {
         isOpen={isQrImportOpen}
         onClose={() => setIsQrImportOpen(false)}
         onImported={handleQrImported}
+      />
+
+      <BatchReceiptModal
+        isOpen={!!batchReceiptRows}
+        onClose={() => setBatchReceiptRows(null)}
+        rows={batchReceiptRows || []}
+        allTags={allTags}
+        onImport={handleImportBatchReceipt}
       />
 
       <BackupExportModal
