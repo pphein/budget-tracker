@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon, QrCodeIcon } from '@heroicons/react/24/outline';
 import { applyQrPayload, applyTxnsQrPayload } from '../utils/qrShare';
 import { useLanguage } from '../i18n/LanguageContext';
+import QRScannerModal from './QRScannerModal';
 
 const intlFmt = new Intl.NumberFormat();
 
@@ -11,9 +12,10 @@ const QRImportModal = ({ isOpen, onClose, onImported }) => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [txnPreview, setTxnPreview] = useState(null); // parsed { tx: [...] } once a txns payload is detected
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
 
   useEffect(() => {
-    if (isOpen) { setText(''); setError(''); setBusy(false); setTxnPreview(null); }
+    if (isOpen) { setText(''); setError(''); setBusy(false); setTxnPreview(null); setIsScannerOpen(false); }
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -65,6 +67,13 @@ const QRImportModal = ({ isOpen, onClose, onImported }) => {
               ? 'Paste the text copied from another device\'s "Share Transactions" screen. This adds the listed transactions to your own list.'
               : t('qr.importDesc')}
           </p>
+          <button
+            onClick={() => setIsScannerOpen(true)}
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-sm font-semibold"
+          >
+            <QrCodeIcon className="w-4 h-4" /> {t('qr.scanButton')}
+          </button>
+
           <textarea
             value={text}
             onChange={(e) => handleTextChange(e.target.value)}
@@ -112,6 +121,15 @@ const QRImportModal = ({ isOpen, onClose, onImported }) => {
           </button>
         </div>
       </div>
+
+      <QRScannerModal
+        isOpen={isScannerOpen}
+        onClose={() => setIsScannerOpen(false)}
+        onScanned={(data) => {
+          setIsScannerOpen(false);
+          handleTextChange(data);
+        }}
+      />
     </div>
   );
 };

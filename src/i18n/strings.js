@@ -109,6 +109,10 @@ export const STRINGS = {
     'qr.importDesc': 'Paste the text copied from another device\'s "Share Setup" screen. This adds their tags, accounts & budget limits without touching your transactions.',
     'qr.importPlaceholder': 'Paste setup code here…',
     'qr.import': 'Import',
+    'qr.scanButton': 'Scan QR Code',
+    'qr.scanTitle': 'Scan QR Code',
+    'qr.scanDesc': 'Point your camera at the QR code shown on the other device.',
+    'qr.scanCameraError': 'Could not access the camera. Check camera permissions, or paste the code as text instead.',
   },
   my: {
     // Common
@@ -217,5 +221,9 @@ export const STRINGS = {
     'qr.importDesc': 'အခြားစက်၏ "ဆက်တင် မျှဝေမည်" မျက်နှာပြင်မှ ကူးယူထားသော စာသားကို ကူးထည့်ပါ။ ၎င်းသည် သင့်ငွေစာရင်းများကို မထိခိုက်စေဘဲ တဲ့ဂ်၊ အကောင့်နှင့် ဘတ်ဂျက်ကန့်သတ်ချက်များကို ထည့်သွင်းပေးပါမည်။',
     'qr.importPlaceholder': 'ဆက်တင်ကုဒ်ကို ဤနေရာတွင် ကူးထည့်ပါ…',
     'qr.import': 'ထည့်သွင်းမည်',
+    'qr.scanButton': 'QR ကုဒ် စကင်ဖတ်မည်',
+    'qr.scanTitle': 'QR ကုဒ် စကင်ဖတ်မည်',
+    'qr.scanDesc': 'အခြားစက်တွင်ပြထားသော QR ကုဒ်ကို သင့်ကင်မရာဖြင့် ဖတ်ပါ။',
+    'qr.scanCameraError': 'ကင်မရာကို အသုံးပြု၍မရပါ။ ကင်မရာခွင့်ပြုချက်ကို စစ်ဆေးပါ၊ သို့မဟုတ် ကုဒ်ကို စာသားအဖြစ် ကူးထည့်ပါ။',
   },
 };
