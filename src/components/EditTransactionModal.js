@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, forwardRef } from 'react';
-import { XMarkIcon, CameraIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon, CameraIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import TagSelect from './TagSelect';
@@ -45,6 +45,7 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
   const [accountId,  setAccountId]  = useState('cash');
   const [cleared,    setCleared]    = useState(false);
   const attachInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
 
   useEffect(() => {
     if (transaction) {
@@ -62,6 +63,12 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
     if (!amount) return;
     onSave(transaction.id, { amount: parseFloat(amount), tag, date: date?.toISOString(), notes, attachment, accountId, cleared });
     onClose();
+  };
+
+  const handleAttachmentFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (file) setAttachment(await compressImage(file));
+    e.target.value = '';
   };
 
   if (!isOpen || !transaction) return null;
@@ -157,7 +164,15 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}
               >
                 <CameraIcon className="w-4 h-4" />
-                {attachment ? 'Change' : 'Add Photo'}
+                Camera
+              </button>
+              <button
+                type="button"
+                onClick={() => galleryInputRef.current?.click()}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}
+              >
+                <PhotoIcon className="w-4 h-4" />
+                Gallery
               </button>
               {attachment && (
                 <button type="button" onClick={() => setAttachment('')} className="text-xs text-red-400">Remove</button>
@@ -166,12 +181,16 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
                 ref={attachInputRef}
                 type="file"
                 accept="image/*"
+                capture="environment"
                 className="hidden"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (file) setAttachment(await compressImage(file));
-                  e.target.value = '';
-                }}
+                onChange={handleAttachmentFile}
+              />
+              <input
+                ref={galleryInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAttachmentFile}
               />
             </div>
             {attachment && (

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback, forwardRef } from 'react';
 import { Cog6ToothIcon, ArrowDownTrayIcon } from '@heroicons/react/20/solid';
-import { ChevronRightIcon, MagnifyingGlassIcon, XMarkIcon, CameraIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon, MagnifyingGlassIcon, XMarkIcon, CameraIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -238,6 +238,7 @@ const App = () => {
   const touchStartY   = useRef(null);
   const isScrolling   = useRef(false);
   const attachInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
   const scanInputRef = useRef(null);
 
   // ─── PIN lock ─────────────────────────────────────────────────────────────
@@ -363,6 +364,18 @@ const App = () => {
   const handleToggleFeatureQuickAdd     = (val) => { setFeatureQuickAdd(val);     localStorage.setItem('featureQuickAdd',     val); };
   const handleToggleFeatureReconciliation = (val) => { setFeatureReconciliation(val); localStorage.setItem('featureReconciliation', val); };
   const handleToggleFeatureReceiptScan = (val) => { setFeatureReceiptScan(val); localStorage.setItem('featureReceiptScan', val); };
+
+  const handleAttachmentFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        setAttachment(await compressImage(file));
+      } catch {
+        showInfo('Please select a valid image file.');
+      }
+    }
+    e.target.value = '';
+  };
 
   const handleScanReceipt = async (file) => {
     if (!file) return;
@@ -1095,26 +1108,35 @@ const App = () => {
                 <button
                   type="button"
                   onClick={() => attachInputRef.current?.click()}
+                  title="Take photo"
+                  aria-label="Take photo"
                   className={`p-2 rounded-lg border flex-shrink-0 ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500'}`}
                 >
                   <CameraIcon className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => galleryInputRef.current?.click()}
+                  title="Choose from gallery"
+                  aria-label="Choose from gallery"
+                  className={`p-2 rounded-lg border flex-shrink-0 ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500'}`}
+                >
+                  <PhotoIcon className="w-5 h-5" />
                 </button>
                 <input
                   ref={attachInputRef}
                   type="file"
                   accept="image/*"
+                  capture="environment"
                   className="hidden"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      try {
-                        setAttachment(await compressImage(file));
-                      } catch {
-                        showInfo('Please select a valid image file.');
-                      }
-                    }
-                    e.target.value = '';
-                  }}
+                  onChange={handleAttachmentFile}
+                />
+                <input
+                  ref={galleryInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleAttachmentFile}
                 />
                 {featureReceiptScan && (
                   <input
