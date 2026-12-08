@@ -8,7 +8,10 @@ import useClickOutside from '../hooks/useClickOutside';
  * Camera vs Gallery, instead of showing both as separate always-visible
  * buttons.
  */
-const AttachmentMenu = ({ onCamera, onGallery, hasAttachment, triggerClassName, iconClassName = 'w-5 h-5', align = 'left', renderTrigger }) => {
+const AttachmentMenu = ({
+  onCamera, onGallery, hasAttachment, triggerClassName, iconClassName = 'w-5 h-5',
+  align = 'left', renderTrigger, label = 'Add photo', disabled = false,
+}) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEscapeToClose(open, () => setOpen(false));
@@ -24,8 +27,9 @@ const AttachmentMenu = ({ onCamera, onGallery, hasAttachment, triggerClassName, 
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        title="Add photo"
-        aria-label="Add photo"
+        disabled={disabled}
+        title={label}
+        aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
         className={triggerClassName ?? `p-2 rounded-lg border flex-shrink-0 ${hasAttachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500'}`}

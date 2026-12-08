@@ -241,6 +241,7 @@ const App = () => {
   const attachInputRef = useRef(null);
   const galleryInputRef = useRef(null);
   const scanInputRef = useRef(null);
+  const scanGalleryInputRef = useRef(null);
 
   // ─── PIN lock ─────────────────────────────────────────────────────────────
   // (initial lock state is set lazily above, in time for the first render)
@@ -1128,17 +1129,31 @@ const App = () => {
                   onChange={handleAttachmentFile}
                 />
                 {featureReceiptScan && (
-                  <input
-                    ref={scanInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      handleScanReceipt(file);
-                      e.target.value = '';
-                    }}
-                  />
+                  <>
+                    <input
+                      ref={scanInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        handleScanReceipt(file);
+                        e.target.value = '';
+                      }}
+                    />
+                    <input
+                      ref={scanGalleryInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        handleScanReceipt(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </>
                 )}
               </div>
 
@@ -1243,10 +1258,14 @@ const App = () => {
                     </button>
                   )}
                   {featureReceiptScan && (
-                    <button onClick={() => scanInputRef.current?.click()} disabled={isScanning}
-                      className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs font-medium active:bg-gray-200 dark:active:bg-gray-700 disabled:opacity-40">
-                      {isScanning ? 'Scanning…' : 'Scan Receipt'}
-                    </button>
+                    <AttachmentMenu
+                      label="Scan receipt"
+                      disabled={isScanning}
+                      onCamera={() => scanInputRef.current?.click()}
+                      onGallery={() => scanGalleryInputRef.current?.click()}
+                      triggerClassName="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs font-medium active:bg-gray-200 dark:active:bg-gray-700 disabled:opacity-40"
+                      renderTrigger={() => (isScanning ? 'Scanning…' : 'Scan Receipt')}
+                    />
                   )}
                   {featureReconciliation && (
                     <button onClick={() => setMarkCleared((c) => !c)}
