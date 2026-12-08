@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { XMarkIcon, PrinterIcon, ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import useEscapeToClose from '../hooks/useEscapeToClose';
@@ -50,7 +50,6 @@ const StatCard = ({ label, value, sub, color }) => {
 
 const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filterMonths }) => {
   useEscapeToClose(isOpen, onClose);
-  const printRef = useRef(null);
   const [trendTag, setTrendTag] = useState('');
 
   if (!isOpen) return null;
@@ -141,60 +140,25 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
   }).filter((r) => r.income > 0 || r.expense > 0);
   let carryOver = 0;
 
-  // ── Print — capture live CSS variables so PDF uses the current theme ──────
+  // ── Print — print the live report DOM directly (see .print-area rule in
+  // index.css) instead of serializing it into a blank popup window. That
+  // used to lose almost all Tailwind styling (the popup had no stylesheet)
+  // and broke chart colors (CSS vars were redefined under different names).
+  // Printing the real page means every style — including dark/light-mode
+  // color-coding and the recharts SVG fills — just works. We briefly force
+  // light mode for the print itself since printed dark backgrounds waste ink
+  // and can read poorly on paper; the app's on-screen theme is restored
+  // right after the print dialog closes.
   const handlePrint = () => {
-    const p500 = cssVar('--primary-500') || '#3b82f6';
-    const p600 = cssVar('--primary-600') || '#2563eb';
-    const p50  = cssVar('--primary-50')  || '#eff6ff';
-    const content = printRef.current?.innerHTML || '';
-    const win = window.open('', '_blank');
-    win.document.write(`<!DOCTYPE html><html><head><title>Report — ${monthName}</title>
-    <style>
-      :root { --p500: ${p500}; --p600: ${p600}; --p50: ${p50}; }
-      * { box-sizing: border-box; }
-      body { font-family: -apple-system, sans-serif; padding: 28px; color: #111; font-size: 13px; margin: 0; }
-      /* header */
-      .rpt-header { background: var(--p500); color: #fff; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; }
-      .rpt-header h1 { margin: 0 0 2px; font-size: 20px; }
-      .rpt-header p  { margin: 0; font-size: 12px; opacity: .8; }
-      /* sections */
-      .section-title { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; }
-      .section-bar   { width: 4px; height: 16px; border-radius: 4px; background: var(--p500); }
-      .section-label { font-size: 11px; font-weight: 700; color: var(--p600); text-transform: uppercase; letter-spacing: .07em; }
-      /* stat grid */
-      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-      .card  { border-radius: 10px; padding: 12px 14px; border: 1.5px solid #e5e7eb; }
-      .card-green   { background: #f0fdf4; border-color: #bbf7d0; }
-      .card-red     { background: #fff1f2; border-color: #fecaca; }
-      .card-primary { background: var(--p50); border-color: var(--p500); }
-      .card-neutral { background: #f9fafb; border-color: #e5e7eb; }
-      .card-label { font-size: 11px; color: #6b7280; margin-bottom: 4px; }
-      .card-value { font-size: 18px; font-weight: 700; line-height: 1.2; }
-      .val-green   { color: #16a34a; }
-      .val-red     { color: #dc2626; }
-      .val-primary { color: var(--p600); }
-      .val-neutral { color: #111; }
-      .card-sub { font-size: 11px; margin-top: 3px; color: #6b7280; }
-      .sub-green { color: #16a34a; }
-      .sub-red   { color: #dc2626; }
-      /* tables */
-      table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
-      th, td { border: 1px solid #e5e7eb; padding: 6px 9px; }
-      th { background: var(--p50); color: var(--p600); font-weight: 600; font-size: 11px; }
-      td.r { text-align: right; }
-      .td-green { color: #16a34a; }
-      .td-red   { color: #dc2626; }
-      .td-primary { color: var(--p600); font-weight: 600; }
-      /* trend tag buttons — hide interactive elements in print */
-      button { display: none !important; }
-      /* recharts SVG preserves colors automatically */
-      svg text { font-size: 10px !important; }
-    </style></head><body>
-    <div class="rpt-header"><h1>${monthName}</h1><p>${txCount} transaction${txCount !== 1 ? 's' : ''}</p></div>
-    ${content}
-    </body></html>`);
-    win.document.close();
-    win.print();
+    const root = document.documentElement;
+    const wasDark = root.classList.contains('dark');
+    if (wasDark) root.classList.remove('dark');
+    const restoreTheme = () => {
+      if (wasDark) root.classList.add('dark');
+      window.removeEventListener('afterprint', restoreTheme);
+    };
+    window.addEventListener('afterprint', restoreTheme);
+    window.print();
   };
 
   // ── Download PDF — a real file, not just the print dialog ─────────────────
@@ -257,7 +221,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col" role="dialog" aria-modal="true">
+    <div className="print-area fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col print:static print:block print:h-auto" role="dialog" aria-modal="true">
       {/* Header */}
       <div
         className="flex items-center justify-between px-4 py-3 flex-shrink-0"
@@ -267,7 +231,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
           <h2 className="text-base font-bold text-white">Report</h2>
           <p className="text-xs text-white/70">{monthName} · {txCount} transaction{txCount !== 1 ? 's' : ''}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 print:hidden">
           <button
             onClick={handlePrint}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-medium"
@@ -291,7 +255,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto px-4 py-4" ref={printRef}>
+      <div className="flex-1 overflow-y-auto px-4 py-4 print:overflow-visible print:h-auto">
 
         {/* ── Spending Insights ── */}
         <Section title="Spending Insights" />
@@ -372,8 +336,8 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
         {/* ── Tag Trend ── */}
         {expenseTags.length > 0 && (
           <>
-            <Section title="Tag Trend (12 months)" />
-            <div className="flex gap-2 overflow-x-auto pb-1 mb-2">
+            <Section title={`Tag Trend (12 months) — ${activeTrendTag}`} />
+            <div className="flex gap-2 overflow-x-auto pb-1 mb-2 print:hidden">
               {expenseTags.slice(0, 8).map((t) => (
                 <button
                   key={t}

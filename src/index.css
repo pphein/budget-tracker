@@ -49,6 +49,21 @@ html.dark .bg-primary-tint-subtle {
   background-color: rgb(var(--primary-900-rgb) / 0.2);
 }
 
+/* ── Print: show only the element marked .print-area ──────────────────────── */
+/* Hide every other top-level section of the app (display:none, not
+   visibility:hidden — hidden-but-still-laid-out content would otherwise
+   leave its full height behind and print as trailing blank pages) and let
+   .print-area render in normal document flow so the page count comes from
+   its own content only. */
+@media print {
+  .app-root > *:not(.print-area) {
+    display: none !important;
+  }
+  .print-area {
+    position: static !important;
+  }
+}
+
 /* ── PIN shake animation ──────────────────────────────────────────────────── */
 @keyframes pin-shake {
   0%, 100% { transform: translateX(0);    }

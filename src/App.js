@@ -856,7 +856,7 @@ const App = () => {
 
   return (
     <div
-      className="min-h-screen bg-gray-50 dark:bg-gray-950 pb-20"
+      className="app-root min-h-screen bg-gray-50 dark:bg-gray-950 pb-20 print:pb-0"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onClick={handleUserActivity}
