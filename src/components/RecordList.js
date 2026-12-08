@@ -180,10 +180,15 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
                     const dx = e.changedTouches[0].clientX - rowTouchX.current;
                     const dy = e.changedTouches[0].clientY - rowTouchY.current;
                     rowTouchX.current = null; rowTouchY.current = null;
-                    if (Math.abs(dy) > Math.abs(dx)) { setActiveRecord(record); return; }
-                    if (dx < -60) { handleDeleteTransaction(record); }
-                    else if (dx > 60) { handleEditTransaction(record); }
-                    else { setActiveRecord(record); }
+                    if (dx < -60) { handleDeleteTransaction(record); return; }
+                    if (dx > 60)  { handleEditTransaction(record); return; }
+                    // Anything else is a scroll (vertical drag, or horizontal
+                    // movement too small to count as a swipe) — not a tap.
+                    // Ignore it so scrolling the table doesn't pop open the
+                    // detail sheet; a genuine tap (near-zero movement) still
+                    // opens it here.
+                    const TAP_SLOP = 10;
+                    if (Math.abs(dx) < TAP_SLOP && Math.abs(dy) < TAP_SLOP) setActiveRecord(record);
                   }}
                   onClick={() => (selectMode ? toggleSelected(record.id) : setActiveRecord(record))}
                 >
