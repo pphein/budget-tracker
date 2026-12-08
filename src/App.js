@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback, forwardRef } from 'react';
 import { Cog6ToothIcon, ArrowDownTrayIcon } from '@heroicons/react/20/solid';
-import { ChevronRightIcon, MagnifyingGlassIcon, XMarkIcon, CameraIcon, PhotoIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -28,6 +28,7 @@ import TagExpenseHeatmap from './components/TagExpenseHeatmap';
 import SkeletonRows from './components/SkeletonRows';
 import TagSelect from './components/TagSelect';
 import Dropdown from './components/Dropdown';
+import AttachmentMenu from './components/AttachmentMenu';
 import AccountSelect from './components/AccountSelect';
 import AccountsModal from './components/AccountsModal';
 import AccountsSummary from './components/AccountsSummary';
@@ -1105,24 +1106,12 @@ const App = () => {
                   placeholder={t('form.note')}
                   className="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500"
                 />
-                <button
-                  type="button"
-                  onClick={() => attachInputRef.current?.click()}
-                  title="Take photo"
-                  aria-label="Take photo"
-                  className={`p-2 rounded-lg border flex-shrink-0 ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500'}`}
-                >
-                  <CameraIcon className="w-5 h-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => galleryInputRef.current?.click()}
-                  title="Choose from gallery"
-                  aria-label="Choose from gallery"
-                  className={`p-2 rounded-lg border flex-shrink-0 ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500'}`}
-                >
-                  <PhotoIcon className="w-5 h-5" />
-                </button>
+                <AttachmentMenu
+                  hasAttachment={!!attachment}
+                  onCamera={() => attachInputRef.current?.click()}
+                  onGallery={() => galleryInputRef.current?.click()}
+                  align="right"
+                />
                 <input
                   ref={attachInputRef}
                   type="file"

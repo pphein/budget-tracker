@@ -1,7 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { CheckIcon } from '@heroicons/react/20/solid';
 import useEscapeToClose from '../hooks/useEscapeToClose';
+import useClickOutside from '../hooks/useClickOutside';
 
 /**
  * Compact custom select — a trigger button + an anchored popover list,
@@ -13,13 +14,7 @@ const Dropdown = ({ value, options, onChange, renderTrigger, align = 'left', tri
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEscapeToClose(open, () => setOpen(false));
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    document.addEventListener('mousedown', onPointerDown);
-    return () => document.removeEventListener('mousedown', onPointerDown);
-  }, [open]);
+  useClickOutside(ref, () => setOpen(false), open);
 
   const selected = options.find((o) => o.value === value);
 

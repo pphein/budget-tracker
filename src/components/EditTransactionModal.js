@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef, forwardRef } from 'react';
-import { XMarkIcon, CameraIcon, PhotoIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon, CameraIcon } from '@heroicons/react/24/outline';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import TagSelect from './TagSelect';
 import AccountSelect from './AccountSelect';
 import NumPad from './NumPad';
+import AttachmentMenu from './AttachmentMenu';
 import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const compressImage = (file) =>
@@ -158,22 +159,18 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
           <div>
             <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Receipt Photo</label>
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => attachInputRef.current?.click()}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}
-              >
-                <CameraIcon className="w-4 h-4" />
-                Camera
-              </button>
-              <button
-                type="button"
-                onClick={() => galleryInputRef.current?.click()}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}
-              >
-                <PhotoIcon className="w-4 h-4" />
-                Gallery
-              </button>
+              <AttachmentMenu
+                hasAttachment={!!attachment}
+                onCamera={() => attachInputRef.current?.click()}
+                onGallery={() => galleryInputRef.current?.click()}
+                triggerClassName={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}
+                renderTrigger={() => (
+                  <>
+                    <CameraIcon className="w-4 h-4" />
+                    {attachment ? 'Change' : 'Add Photo'}
+                  </>
+                )}
+              />
               {attachment && (
                 <button type="button" onClick={() => setAttachment('')} className="text-xs text-red-400">Remove</button>
               )}
