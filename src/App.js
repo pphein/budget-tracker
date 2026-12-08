@@ -365,13 +365,24 @@ const App = () => {
 
   const handleScanReceipt = async (file) => {
     if (!file) return;
+    if (!navigator.onLine) {
+      showInfo('Receipt scanning needs an internet connection the first time it runs on this device (to download the OCR engine) — you appear to be offline.');
+      return;
+    }
     setIsScanning(true);
     try {
-      const [{ createWorker }, compressed] = await Promise.all([
+      const [{ createWorker, OEM }, compressed] = await Promise.all([
         import('tesseract.js'),
         compressImage(file).catch(() => ''),
       ]);
-      const worker = await createWorker('eng');
+      // Self-hosted assets (public/tesseract/) instead of tesseract.js's CDN
+      // default — keeps this working offline-after-first-use and avoids
+      // failures on networks that block cdn.jsdelivr.net.
+      const worker = await createWorker('eng', OEM.LSTM_ONLY, {
+        workerPath: '/tesseract/worker.min.js',
+        corePath: '/tesseract/core',
+        langPath: '/tesseract/lang',
+      });
       const { data: { text } } = await worker.recognize(file);
       await worker.terminate();
 
@@ -398,7 +409,8 @@ const App = () => {
       showToast(parsed.amount != null
         ? 'Receipt scanned — review before saving'
         : "Couldn't read the amount — please check");
-    } catch {
+    } catch (err) {
+      console.error('Receipt scan failed:', err);
       showInfo('Could not read this receipt. Try a clearer photo.');
     } finally {
       setIsScanning(false);
