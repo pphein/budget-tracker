@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import useEscapeToClose from '../hooks/useEscapeToClose';
+import Dropdown from './Dropdown';
 
 const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAY_NAMES   = ['Su','Mo','Tu','We','Th','Fr','Sa'];
@@ -87,14 +88,13 @@ const DayDetailModal = ({ year, month, day, records, onClose }) => {
   );
 };
 
-const CashFlowCalendar = ({ transactions, filterYears, filterMonths }) => {
+// A full year × month calendar for one (year, month) pair. Split out so
+// CashFlowCalendar can render one of these per selected month when the user
+// has multiple months (and/or years) selected in the filter.
+const MonthCalendar = ({ year, month, transactions }) => {
   const [selectedDay, setSelectedDay] = useState(null);
 
   const cal = useMemo(() => {
-    if (filterYears.length !== 1 || filterMonths.length !== 1) return null;
-    const year  = filterYears[0];
-    const month = filterMonths[0];
-
     const daysInMonth = new Date(year, month, 0).getDate();
     const firstDow    = new Date(year, month - 1, 1).getDay();
 
@@ -109,12 +109,10 @@ const CashFlowCalendar = ({ transactions, filterYears, filterMonths }) => {
       dayMap[day].records.push(t);
     });
 
-    return { year, month, daysInMonth, firstDow, dayMap };
-  }, [transactions, filterYears, filterMonths]);
+    return { daysInMonth, firstDow, dayMap };
+  }, [transactions, year, month]);
 
-  if (!cal) return null;
-
-  const { year, month, daysInMonth, firstDow, dayMap } = cal;
+  const { daysInMonth, firstDow, dayMap } = cal;
   const now     = new Date();
   const isToday = (d) =>
     now.getFullYear() === year && now.getMonth() + 1 === month && now.getDate() === d;
@@ -139,11 +137,7 @@ const CashFlowCalendar = ({ transactions, filterYears, filterMonths }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">
-        Cash Flow — {MONTH_NAMES[month - 1]} {year}
-      </p>
-
+    <>
       {/* Day-of-week headers */}
       <div className="grid grid-cols-7 gap-1 mb-1">
         {DAY_NAMES.map((d) => (
@@ -191,6 +185,56 @@ const CashFlowCalendar = ({ transactions, filterYears, filterMonths }) => {
         records={selectedDay ? (dayMap[selectedDay]?.records || []) : []}
         onClose={() => setSelectedDay(null)}
       />
+    </>
+  );
+};
+
+const keyOf = ({ year, month }) => `${year}-${month}`;
+
+const CashFlowCalendar = ({ transactions, filterYears, filterMonths }) => {
+  const monthKeys = useMemo(() => {
+    // "All years"/"all months" (empty filter) is too broad to render as a
+    // calendar — keep the prior behavior of hiding the component then.
+    if (filterYears.length === 0 || filterMonths.length === 0) return null;
+    const combos = [];
+    filterYears.forEach((year) => filterMonths.forEach((month) => combos.push({ year, month })));
+    combos.sort((a, b) => a.year - b.year || a.month - b.month);
+    return combos;
+  }, [filterYears, filterMonths]);
+
+  // Default to the latest selected month whenever the set of selected
+  // months changes (e.g. the user adds/removes a month in the filter).
+  const [activeKey, setActiveKey] = useState(null);
+  useEffect(() => {
+    if (!monthKeys || monthKeys.length === 0) { setActiveKey(null); return; }
+    setActiveKey(keyOf(monthKeys[monthKeys.length - 1]));
+  }, [monthKeys]);
+
+  if (!monthKeys) return null;
+
+  const active = monthKeys.find((k) => keyOf(k) === activeKey) || monthKeys[monthKeys.length - 1];
+
+  return (
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+      <div className="flex items-center justify-between mb-3">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+          Cash Flow
+        </p>
+        {monthKeys.length > 1 ? (
+          <Dropdown
+            value={activeKey}
+            onChange={setActiveKey}
+            align="right"
+            options={monthKeys.map((k) => ({ value: keyOf(k), label: `${MONTH_NAMES[k.month - 1]} ${k.year}` }))}
+            triggerClassName="flex items-center gap-1 text-xs font-medium text-gray-600 dark:text-gray-300 px-2 py-1 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
+          />
+        ) : (
+          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+            {MONTH_NAMES[active.month - 1]} {active.year}
+          </span>
+        )}
+      </div>
+      <MonthCalendar key={keyOf(active)} year={active.year} month={active.month} transactions={transactions} />
     </div>
   );
 };
