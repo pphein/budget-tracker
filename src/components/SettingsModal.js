@@ -34,7 +34,7 @@ const LOCK_OPTIONS = [
 const Toggle = ({ enabled, onToggle }) => (
   <button
     onClick={() => onToggle(!enabled)}
-    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${
+    className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none ${
       enabled ? 'bg-[var(--primary-500)]' : 'bg-gray-300 dark:bg-gray-600'
     }`}
   >

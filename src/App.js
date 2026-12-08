@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, forwardRef } from 'react';
 import { Cog6ToothIcon, ArrowDownTrayIcon } from '@heroicons/react/20/solid';
-import { ChevronRightIcon, MagnifyingGlassIcon, XMarkIcon, CameraIcon, DocumentMagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon, MagnifyingGlassIcon, XMarkIcon, CameraIcon } from '@heroicons/react/24/outline';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -211,6 +211,7 @@ const App = () => {
   const [selectedAccountId, setSelectedAccountId] = useState(() => localStorage.getItem('lastAccountId') || DEFAULT_ACCOUNT_ID);
   const [attachment, setAttachment]         = useState('');
   const [splitMode, setSplitMode]           = useState(false);
+  const [markCleared, setMarkCleared]       = useState(false);
   const [splitRows, setSplitRows]           = useState([{ tag: '', amount: '' }, { tag: '', amount: '' }]);
   const [templates, setTemplates]           = useState(() => getTemplates());
   const [goals, setGoals]                   = useState(() => getGoals());
@@ -609,11 +610,13 @@ const App = () => {
       fxRate:      isForeign ? storedAmount / enteredAmt : undefined,
       attachment:  attachment || undefined,
       accountId:   selectedAccountId || DEFAULT_ACCOUNT_ID,
+      cleared:     featureReconciliation ? markCleared : undefined,
     });
     await refreshTransactions();
     setAmount('');
     setNotes('');
     setAttachment('');
+    setMarkCleared(false);
     showToast('Transaction saved');
   };
 
@@ -1093,28 +1096,17 @@ const App = () => {
                   }}
                 />
                 {featureReceiptScan && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => scanInputRef.current?.click()}
-                      disabled={isScanning}
-                      className="p-2 rounded-lg border flex-shrink-0 border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500 disabled:opacity-40"
-                      title="Scan receipt"
-                    >
-                      <DocumentMagnifyingGlassIcon className={`w-5 h-5 ${isScanning ? 'animate-pulse' : ''}`} />
-                    </button>
-                    <input
-                      ref={scanInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        handleScanReceipt(file);
-                        e.target.value = '';
-                      }}
-                    />
-                  </>
+                  <input
+                    ref={scanInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      handleScanReceipt(file);
+                      e.target.value = '';
+                    }}
+                  />
                 )}
               </div>
 
@@ -1174,7 +1166,7 @@ const App = () => {
               )}
 
               {/* Row 4: Quick actions (only show enabled add-ons) */}
-              {(featureRecurring || featureSplit || featureTemplates || (featureBudgetLimits && activeTab === 'expense') || (featureEnvelopes && activeTab === 'expense') || featureCSVImport || featureQrImport) && (
+              {(featureRecurring || featureSplit || featureTemplates || (featureBudgetLimits && activeTab === 'expense') || (featureEnvelopes && activeTab === 'expense') || featureCSVImport || featureQrImport || featureReceiptScan || featureReconciliation) && (
                 <div className="flex flex-wrap gap-2 pt-0.5 pb-1">
                   {featureRecurring && (
                     <button onClick={() => setIsRecurringOpen(true)}
@@ -1216,6 +1208,18 @@ const App = () => {
                     <button onClick={() => setIsQrImportOpen(true)}
                       className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs font-medium active:bg-gray-200 dark:active:bg-gray-700">
                       Import via QR
+                    </button>
+                  )}
+                  {featureReceiptScan && (
+                    <button onClick={() => scanInputRef.current?.click()} disabled={isScanning}
+                      className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs font-medium active:bg-gray-200 dark:active:bg-gray-700 disabled:opacity-40">
+                      {isScanning ? 'Scanning…' : 'Scan Receipt'}
+                    </button>
+                  )}
+                  {featureReconciliation && (
+                    <button onClick={() => setMarkCleared((c) => !c)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium active:opacity-80 ${markCleared ? 'bg-[var(--primary-100)] dark:bg-[var(--primary-900)]/30 text-[var(--primary-600)] dark:text-[var(--primary-400)]' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'}`}>
+                      Mark Cleared
                     </button>
                   )}
                 </div>
