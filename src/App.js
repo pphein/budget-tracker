@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, forwardRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, forwardRef } from 'react';
 import { Cog6ToothIcon, ArrowDownTrayIcon } from '@heroicons/react/20/solid';
 import { ChevronRightIcon, MagnifyingGlassIcon, XMarkIcon, CameraIcon } from '@heroicons/react/24/outline';
 import DatePicker from 'react-datepicker';
@@ -406,16 +406,16 @@ const App = () => {
   };
 
   const handleImportBatchReceipt = async (rows) => {
-    await Promise.all(rows.map((r) => addTransaction({ accountId: selectedAccountId || DEFAULT_ACCOUNT_ID, ...r })));
-    await refreshTransactions();
+    const saved = await Promise.all(rows.map((r) => addTransaction({ accountId: selectedAccountId || DEFAULT_ACCOUNT_ID, ...r })));
+    setTransactions((prev) => [...prev, ...saved]);
     setBatchReceiptRows(null);
     showToast(`${rows.length} transactions imported`);
   };
   const handleToggleFeatureEnvelopes    = (val) => { setFeatureEnvelopes(val);    localStorage.setItem('featureEnvelopes',    val); };
 
   const handleToggleCleared = async (record) => {
-    await editTransaction(record.id, { cleared: !record.cleared });
-    await refreshTransactions();
+    const saved = await editTransaction(record.id, { cleared: !record.cleared });
+    setTransactions((prev) => prev.map((t) => (t.id === saved.id ? saved : t)));
   };
 
   const handleTaxSettingsChange = (updated) => {
@@ -430,8 +430,8 @@ const App = () => {
     const toCreate = processDueRecurring();
     if (toCreate.length === 0) return;
     Promise.all(toCreate.map((tx) => addTransaction(tx)))
-      .then(() => refreshTransactions())
-      .then(() => {
+      .then((saved) => {
+        setTransactions((prev) => [...prev, ...saved]);
         showToast(`${toCreate.length} recurring transaction${toCreate.length > 1 ? 's' : ''} added`);
       })
       .catch(console.error);
@@ -518,8 +518,9 @@ const App = () => {
     if (!localStorage.getItem('bt_accounts_migrated')) {
       const missing = raw.filter((t) => !t.accountId);
       if (missing.length > 0) {
-        await Promise.all(missing.map((t) => editTransaction(t.id, { accountId: DEFAULT_ACCOUNT_ID })));
-        raw = await getTransactions();
+        const updated = await Promise.all(missing.map((t) => editTransaction(t.id, { accountId: DEFAULT_ACCOUNT_ID })));
+        const updatedById = new Map(updated.filter(Boolean).map((t) => [t.id, t]));
+        raw = raw.map((t) => updatedById.get(t.id) || t);
       }
       localStorage.setItem('bt_accounts_migrated', 'true');
     }
@@ -603,7 +604,7 @@ const App = () => {
     const storedAmount = (isForeign && allRates[txCurrency])
       ? enteredAmt * ((allRates['MMK'] || 1) / allRates[txCurrency])
       : enteredAmt;
-    await addTransaction({
+    const saved = await addTransaction({
       type: activeTab, tag, amount: storedAmount, date: date.toISOString(), notes,
       currency:    isForeign ? txCurrency  : undefined,
       origAmount:  isForeign ? enteredAmt  : undefined,
@@ -612,7 +613,7 @@ const App = () => {
       accountId:   selectedAccountId || DEFAULT_ACCOUNT_ID,
       cleared:     featureReconciliation ? markCleared : undefined,
     });
-    await refreshTransactions();
+    setTransactions((prev) => [...prev, saved]);
     setAmount('');
     setNotes('');
     setAttachment('');
@@ -626,8 +627,8 @@ const App = () => {
   }, []);
 
   const saveEditTransaction = async (id, updates) => {
-    await editTransaction(id, updates);
-    await refreshTransactions();
+    const saved = await editTransaction(id, updates);
+    setTransactions((prev) => prev.map((t) => (t.id === id ? saved : t)));
     showToast('Transaction updated');
   };
 
@@ -637,22 +638,24 @@ const App = () => {
   }, []);
 
   const confirmDelete = async () => {
-    await editTransaction(deletingTx.id, { deletedAt: new Date().toISOString() });
-    await refreshTransactions();
+    const saved = await editTransaction(deletingTx.id, { deletedAt: new Date().toISOString() });
+    setTransactions((prev) => prev.filter((t) => t.id !== deletingTx.id));
+    setTrashedTransactions((prev) => [...prev, saved]);
     setIsDeleteOpen(false);
     setDeletingTx(null);
     showToast('Transaction deleted', 'delete');
   };
 
   const handleRestoreTransaction = async (id) => {
-    await editTransaction(id, { deletedAt: null });
-    await refreshTransactions();
+    const saved = await editTransaction(id, { deletedAt: null });
+    setTrashedTransactions((prev) => prev.filter((t) => t.id !== id));
+    setTransactions((prev) => [...prev, saved]);
     showToast('Transaction restored');
   };
 
   const handlePurgeTransaction = async (id) => {
     await deleteTransaction(id);
-    await refreshTransactions();
+    setTrashedTransactions((prev) => prev.filter((t) => t.id !== id));
     showToast('Transaction permanently deleted', 'delete');
   };
 
@@ -723,11 +726,11 @@ const App = () => {
     if (!allTags.some((t) => t.name === 'Debt Payment' && t.type === 'expense')) {
       await handleAddTag({ name: 'Debt Payment', type: 'expense' });
     }
-    await addTransaction({
+    const saved = await addTransaction({
       type: 'expense', tag: 'Debt Payment', amount, date: new Date().toISOString(),
       notes: debt.name, accountId: selectedAccountId || DEFAULT_ACCOUNT_ID,
     });
-    await refreshTransactions();
+    setTransactions((prev) => [...prev, saved]);
     showToast('Payment logged');
   };
 
@@ -742,8 +745,8 @@ const App = () => {
 
   // ─── CSV import ───────────────────────────────────────────────────────────
   const handleCSVImport = async (rows) => {
-    await Promise.all(rows.map((r) => addTransaction({ accountId: DEFAULT_ACCOUNT_ID, ...r })));
-    await refreshTransactions();
+    const saved = await Promise.all(rows.map((r) => addTransaction({ accountId: DEFAULT_ACCOUNT_ID, ...r })));
+    setTransactions((prev) => [...prev, ...saved]);
     showToast(`${rows.length} transactions imported`);
   };
 
@@ -751,23 +754,15 @@ const App = () => {
   const handleSaveSplit = async () => {
     const valid = splitRows.filter((r) => r.tag && r.amount && parseFloat(r.amount) > 0);
     if (valid.length < 2) { showInfo('Add at least 2 split rows with tag and amount'); return; }
-    await Promise.all(valid.map((r) => addTransaction({
+    const saved = await Promise.all(valid.map((r) => addTransaction({
       type: activeTab, tag: r.tag, amount: parseFloat(r.amount),
       date: date.toISOString(), notes, accountId: selectedAccountId || DEFAULT_ACCOUNT_ID,
     })));
-    await refreshTransactions();
+    setTransactions((prev) => [...prev, ...saved]);
     setSplitMode(false);
     setSplitRows([{ tag: '', amount: '' }, { tag: '', amount: '' }]);
     setNotes('');
     showToast(`${valid.length} split transactions saved`);
-  };
-
-  // ─── Shared year+month filter ──────────────────────────────────────────────
-  const matchesFilter = (isoDate) => {
-    const d = new Date(isoDate);
-    if (filterYears.length > 0 && !filterYears.includes(d.getFullYear())) return false;
-    if (filterMonths.length > 0 && !filterMonths.includes(d.getMonth() + 1)) return false;
-    return true;
   };
 
   const toggleYear  = (y) => setFilterYears((prev) =>
@@ -775,17 +770,34 @@ const App = () => {
   const toggleMonth = (m) => setFilterMonths((prev) =>
     prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m].sort((a, b) => a - b));
 
+  // ─── Period-filtered transactions (by selected year/month) ────────────────
+  // Recomputing these by scanning the full transaction list on every render
+  // (including every keystroke in the add-transaction form) gets expensive
+  // once the history grows into the thousands — memoize on the inputs that
+  // actually change the result.
+  const periodTransactions = useMemo(
+    () => transactions.filter((t) => {
+      const d = new Date(t.date);
+      if (filterYears.length > 0 && !filterYears.includes(d.getFullYear())) return false;
+      if (filterMonths.length > 0 && !filterMonths.includes(d.getMonth() + 1)) return false;
+      return true;
+    }),
+    [transactions, filterYears, filterMonths]
+  );
+
   // ─── Filtered records ─────────────────────────────────────────────────────
-  const filteredRecords = transactions.filter((r) => {
-    if (r.type !== activeTab) return false;
-    if (selectedTags.length > 0 && !selectedTags.includes(r.tag)) return false;
-    if (!matchesFilter(r.date)) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      if (!r.tag.toLowerCase().includes(q) && !(r.notes || '').toLowerCase().includes(q)) return false;
-    }
-    return true;
-  });
+  const filteredRecords = useMemo(
+    () => periodTransactions.filter((r) => {
+      if (r.type !== activeTab) return false;
+      if (selectedTags.length > 0 && !selectedTags.includes(r.tag)) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        if (!r.tag.toLowerCase().includes(q) && !(r.notes || '').toLowerCase().includes(q)) return false;
+      }
+      return true;
+    }),
+    [periodTransactions, activeTab, selectedTags, searchQuery]
+  );
 
   // ─── Balance data — grouped by balanceView ────────────────────────────────
   const balanceGroupKey = (localDateStr) => {
@@ -794,9 +806,8 @@ const App = () => {
     return localDateStr;
   };
 
-  const balanceData = Object.values(
-    transactions
-      .filter((t) => matchesFilter(t.date))
+  const balanceData = useMemo(() => Object.values(
+    periodTransactions
       .reduce((acc, t) => {
         const key = balanceGroupKey(toLocalDateStr(new Date(t.date)));
         if (!acc[key]) acc[key] = { date: key, income: 0, expense: 0 };
@@ -804,12 +815,12 @@ const App = () => {
         if (t.type === 'expense') acc[key].expense += parseFloat(t.amount || 0);
         return acc;
       }, {})
-  ).sort((a, b) => a.date.localeCompare(b.date));
+  ).sort((a, b) => a.date.localeCompare(b.date)), [periodTransactions, balanceView]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const balanceTotals = balanceData.reduce(
+  const balanceTotals = useMemo(() => balanceData.reduce(
     (acc, row) => ({ income: acc.income + row.income, expense: acc.expense + row.expense }),
     { income: 0, expense: 0 }
-  );
+  ), [balanceData]);
 
   // ─── Render ───────────────────────────────────────────────────────────────
   // Show PIN lock screen — nothing else rendered beneath it
@@ -944,7 +955,7 @@ const App = () => {
       )}
 
       {/* Summary cards — filtered by selected year + month */}
-      <SummaryCards transactions={transactions.filter((t) => matchesFilter(t.date))} activeTab={activeTab} onTabChange={handleTabChange} />
+      <SummaryCards transactions={periodTransactions} activeTab={activeTab} onTabChange={handleTabChange} />
 
       <main className="px-2 sm:px-4 max-w-6xl mx-auto">
 
@@ -1230,7 +1241,7 @@ const App = () => {
             {activeTab === 'income' && taxSettings.enabled && (
               <div className="mb-3">
                 <TaxCard
-                  monthlyIncome={transactions.filter((t) => matchesFilter(t.date) && t.type === 'income').reduce((s, t) => s + parseFloat(t.amount || 0), 0)}
+                  monthlyIncome={periodTransactions.filter((t) => t.type === 'income').reduce((s, t) => s + parseFloat(t.amount || 0), 0)}
                   country={taxSettings.country}
                 />
               </div>
@@ -1247,8 +1258,8 @@ const App = () => {
             )}
             {activeTab === 'expense' && !featureEnvelopes && featureBudgetLimits && (
               <BudgetProgress
-                expenseByTag={transactions
-                  .filter((t) => t.type === 'expense' && matchesFilter(t.date))
+                expenseByTag={periodTransactions
+                  .filter((t) => t.type === 'expense')
                   .reduce((acc, t) => {
                     acc[t.tag] = (acc[t.tag] || 0) + parseFloat(t.amount || 0);
                     return acc;
@@ -1406,7 +1417,7 @@ const App = () => {
 
             {/* Spending breakdown */}
             <SpendingPieChart
-              transactions={transactions.filter((t) => matchesFilter(t.date))}
+              transactions={periodTransactions}
               allTags={allTags}
               type="expense"
             />

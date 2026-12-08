@@ -64,6 +64,7 @@ const Filter = ({ tags, allTags, selectedTags, setSelectedTags }) => {
               <h3 className="text-base font-semibold text-gray-800 dark:text-white">Filter by Tag</h3>
               <button
                 onClick={handleClose}
+                aria-label="Close"
                 className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 <XMarkIcon className="w-5 h-5" />

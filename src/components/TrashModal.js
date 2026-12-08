@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { XMarkIcon, ArrowUturnLeftIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { useLanguage } from '../i18n/LanguageContext';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const TrashModal = ({ isOpen, onClose, trashedTransactions, onRestore, onPurge }) => {
+  useEscapeToClose(isOpen, onClose);
   const { t } = useLanguage();
   const [confirmingId, setConfirmingId] = useState(null);
 
@@ -18,12 +20,12 @@ const TrashModal = ({ isOpen, onClose, trashedTransactions, onRestore, onPurge }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">{t('trash.title')}</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+          <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
@@ -48,17 +50,19 @@ const TrashModal = ({ isOpen, onClose, trashedTransactions, onRestore, onPurge }
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => onRestore(tx.id)}
-                      className="p-1.5 text-[var(--primary-500)] hover:bg-[var(--primary-50)] dark:hover:bg-gray-700 rounded-lg"
+                      className="p-2.5 text-[var(--primary-500)] hover:bg-[var(--primary-50)] dark:hover:bg-gray-700 rounded-lg"
                       title={t('trash.restore')}
+                      aria-label={t('trash.restore')}
                     >
                       <ArrowUturnLeftIcon className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handlePurgeClick(tx.id)}
-                      className={`p-1.5 rounded-lg ${confirmingId === tx.id
+                      className={`p-2.5 rounded-lg ${confirmingId === tx.id
                         ? 'bg-red-500 text-white'
                         : 'text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20'}`}
                       title={t('trash.deleteForever')}
+                      aria-label={t('trash.deleteForever')}
                     >
                       <TrashIcon className="w-4 h-4" />
                     </button>

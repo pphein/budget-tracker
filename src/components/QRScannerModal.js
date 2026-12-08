@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useLanguage } from '../i18n/LanguageContext';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const QRScannerModal = ({ isOpen, onClose, onScanned }) => {
+  useEscapeToClose(isOpen, onClose);
   const { t } = useLanguage();
   const videoRef = useRef(null);
   const canvasRef = useRef(document.createElement('canvas'));
@@ -76,12 +78,12 @@ const QRScannerModal = ({ isOpen, onClose, onScanned }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-end justify-center">
+    <div className="fixed inset-0 z-[110] flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">{t('qr.scanTitle')}</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>

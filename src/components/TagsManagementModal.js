@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { XMarkIcon, PencilIcon, TrashIcon, CheckIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { getTagColorClasses } from '../utils/tagColors';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit, onSync, activeType }) => {
+  useEscapeToClose(isOpen, onClose);
   const [tabType, setTabType]         = useState(activeType || 'income');
   const [newTagName, setNewTagName]   = useState('');
   const [editingId, setEditingId]     = useState(null);
@@ -42,7 +44,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col">
+    <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
         <h2 className="text-lg font-bold text-gray-800 dark:text-white">Manage Tags</h2>
@@ -55,7 +57,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
             <ArrowPathIcon className="w-3.5 h-3.5" />
             Sync
           </button>
-          <button onClick={onClose} className="p-2 text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+          <button onClick={onClose} aria-label="Close" className="p-2 text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-6 h-6" />
           </button>
         </div>

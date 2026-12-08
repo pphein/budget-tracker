@@ -5,6 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import TagSelect from './TagSelect';
 import AccountSelect from './AccountSelect';
 import NumPad from './NumPad';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const compressImage = (file) =>
   new Promise((resolve) => {
@@ -35,6 +36,7 @@ const DateBtn = forwardRef(({ value, onClick, className }, ref) => (
 ));
 
 const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, accounts, featureAccounts, featureReconciliation }) => {
+  useEscapeToClose(isOpen, onClose);
   const [amount,     setAmount]     = useState('');
   const [tag,        setTag]        = useState('');
   const [date,       setDate]       = useState(null);
@@ -66,7 +68,7 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
 
   return (
     // z-[45] keeps edit modal below NumPad/TagSelect overlays at z-50
-    <div className="fixed inset-0 z-[45] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[45] flex items-center justify-center p-4" role="dialog" aria-modal="true">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
@@ -77,6 +79,7 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">Edit Transaction</h2>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
           >
             <XMarkIcon className="w-5 h-5" />

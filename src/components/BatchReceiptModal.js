@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const toDateInputValue = (iso) => (iso ? iso.slice(0, 10) : '');
 
@@ -7,6 +8,7 @@ const toDateInputValue = (iso) => (iso ? iso.slice(0, 10) : '');
 // transaction lines (see parseStatementLines) — each row's type/tag/amount
 // is only a guess, so every field stays editable before the bulk import.
 const BatchReceiptModal = ({ isOpen, onClose, rows, allTags, onImport }) => {
+  useEscapeToClose(isOpen, onClose);
   const [edited, setEdited] = useState([]);
   const [importing, setImporting] = useState(false);
 
@@ -37,12 +39,12 @@ const BatchReceiptModal = ({ isOpen, onClose, rows, allTags, onImport }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">Review Scanned Transactions</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>

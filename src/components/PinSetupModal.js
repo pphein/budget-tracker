@@ -4,12 +4,14 @@ import PinPad from './PinPad';
 import { setPin as savePin, verifyPin, PIN_LENGTH } from '../utils/pin';
 import { setupEncryption, rewrapEncryption } from '../utils/dataKey';
 import { getTransactions, editTransaction } from '../db';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 /**
  * mode='setup'  — set a new PIN (enter × 2)
  * mode='change' — verify current PIN, then set new PIN (enter × 2)
  */
 const PinSetupModal = ({ isOpen, onClose, mode = 'setup', onSuccess }) => {
+  useEscapeToClose(isOpen, onClose);
   const [step,      setStep]      = useState('enter');   // 'verify'|'enter'|'confirm'
   const [digits,    setDigits]    = useState('');
   const [newPin,    setNewPin]    = useState('');
@@ -112,7 +114,7 @@ const PinSetupModal = ({ isOpen, onClose, mode = 'setup', onSuccess }) => {
   const totalSteps = mode === 'change' ? 3 : 2;
 
   return (
-    <div className="fixed inset-0 z-[110] bg-gray-950 flex flex-col">
+    <div className="fixed inset-0 z-[110] bg-gray-950 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
         <h2 className="text-base font-semibold text-white">

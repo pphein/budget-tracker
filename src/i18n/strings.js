@@ -12,6 +12,7 @@ export const STRINGS = {
     'common.edit': 'Edit',
     'common.manage': 'Manage',
     'common.done': 'Done',
+    'deleteConfirm.title': 'Delete Transaction?',
 
     // Tabs
     'tab.income': 'Income',
@@ -124,6 +125,7 @@ export const STRINGS = {
     'common.edit': 'ပြင်မည်',
     'common.manage': 'စီမံမည်',
     'common.done': 'ပြီးပါပြီ',
+    'deleteConfirm.title': 'ဒီငွေစာရင်းအချက်အလက်ကို ဖျက်မည်လား။',
 
     // Tabs
     'tab.income': 'ဝင်ငွေ',

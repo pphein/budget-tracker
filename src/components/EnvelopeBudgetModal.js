@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { getEnvelopeAllocations, setEnvelopeAllocation } from '../utils/envelopes';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const intlFmt = new Intl.NumberFormat();
 const fmt = (n) => intlFmt.format(Math.round(n));
 
 const EnvelopeBudgetModal = ({ isOpen, onClose, expenseTags, monthKey, income, onChange }) => {
+  useEscapeToClose(isOpen, onClose);
   const [allocations, setAllocations] = useState({});
 
   useEffect(() => {
@@ -26,7 +28,7 @@ const EnvelopeBudgetModal = ({ isOpen, onClose, expenseTags, monthKey, income, o
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-gray-50 dark:bg-gray-950 flex flex-col">
+    <div className="fixed inset-0 z-50 bg-gray-50 dark:bg-gray-950 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0">
         <div>
@@ -35,6 +37,7 @@ const EnvelopeBudgetModal = ({ isOpen, onClose, expenseTags, monthKey, income, o
         </div>
         <button
           onClick={onClose}
+          aria-label="Close"
           className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
         >
           <XMarkIcon className="w-5 h-5" />

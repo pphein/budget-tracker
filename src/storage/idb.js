@@ -87,17 +87,21 @@ export const getTransaction = async (id) => {
 };
 
 // `record` is already fully built (fields normalized, optionally encrypted)
-// by db.js — this backend just persists it.
+// by db.js — this backend just persists it. Returns the stored record (with
+// id) so callers can update in-memory state without a full re-fetch.
 export const addTransaction = async (record) => {
   const db = await getDB();
-  await db.add('transactions', record);
+  const id = await db.add('transactions', record);
+  return { ...record, id };
 };
 
 export const editTransaction = async (id, updates) => {
   const db       = await getDB();
   const existing = await db.get('transactions', id);
   if (!existing) throw new Error(`Transaction ${id} not found`);
-  await db.put('transactions', { ...existing, ...updates, id });
+  const merged = { ...existing, ...updates, id };
+  await db.put('transactions', merged);
+  return merged;
 };
 
 export const deleteTransaction = async (id) => {

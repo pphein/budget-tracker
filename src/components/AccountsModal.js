@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { XMarkIcon, TrashIcon, PlusIcon, ArchiveBoxIcon, ArrowUturnLeftIcon } from '@heroicons/react/24/outline';
 import { getTagColorClasses } from '../utils/tagColors';
 import { useLanguage } from '../i18n/LanguageContext';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const AccountsModal = ({ isOpen, onClose, accounts, transactions, onAdd, onArchive, onUnarchive, onDelete }) => {
+  useEscapeToClose(isOpen, onClose);
   const { t } = useLanguage();
   const [name, setName] = useState('');
 
@@ -21,12 +23,12 @@ const AccountsModal = ({ isOpen, onClose, accounts, transactions, onAdd, onArchi
   const archived = accounts.filter((a) => a.archived);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">{t('accounts.title')}</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>

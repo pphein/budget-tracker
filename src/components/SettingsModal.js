@@ -23,6 +23,7 @@ import { isWebAuthnSupported, isBiometricEnabled, registerBiometric, disableBiom
 import { useLanguage, LANGUAGES } from '../i18n/LanguageContext';
 import { TAX_COUNTRIES } from '../utils/taxCalculator';
 import { STORAGE_OPTIONS, getStorageType, setStorageType } from '../db';
+import ConfirmModal from './ConfirmModal';
 
 const LOCK_OPTIONS = [
   { label: '1 min',  value: 1  },
@@ -101,6 +102,7 @@ const SettingsModal = ({
 }) => {
   const { t, lang, setLang } = useLanguage();
   const [pinEnabled,   setPinEnabled]   = useState(false);
+  const [confirmDisablePin, setConfirmDisablePin] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [biometricError, setBiometricError]     = useState('');
   const [lockTimeout,  setLockTimeoutV] = useState(5);
@@ -131,18 +133,23 @@ const SettingsModal = ({
 
   const handleTogglePin = async () => {
     if (pinEnabled) {
-      // Must decrypt existing transactions while the data key is still
-      // resident, before disablePin() wipes the key material it was
-      // wrapped under — see src/utils/dataKey.js.
-      await disableEncryptionAndDecryptAll();
-      disablePin();
-      setPinEnabled(false);
-      disableBiometric();
-      setBiometricEnabled(false);
+      setConfirmDisablePin(true); // one tap here would otherwise permanently decrypt + unlock everything
     } else {
       onClose();
       onSetupPin();
     }
+  };
+
+  const confirmDisablePinNow = async () => {
+    // Must decrypt existing transactions while the data key is still
+    // resident, before disablePin() wipes the key material it was
+    // wrapped under — see src/utils/dataKey.js.
+    await disableEncryptionAndDecryptAll();
+    disablePin();
+    setPinEnabled(false);
+    disableBiometric();
+    setBiometricEnabled(false);
+    setConfirmDisablePin(false);
   };
 
   const handleToggleBiometric = async () => {
@@ -207,12 +214,14 @@ const SettingsModal = ({
   if (!isOpen) return null;
 
   return (
+    <>
     <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
         <h2 className="text-lg font-bold text-gray-800 dark:text-white">{t('settings.title')}</h2>
         <button
           onClick={onClose}
+          aria-label="Close"
           className="p-2 text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
         >
           <XMarkIcon className="w-6 h-6" />
@@ -362,6 +371,7 @@ const SettingsModal = ({
                   onClick={() => setShowApiKey((v) => !v)}
                   className="px-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400"
                   title={showApiKey ? 'Hide key' : 'Show key'}
+                  aria-label={showApiKey ? 'Hide key' : 'Show key'}
                 >
                   {showApiKey
                     ? <EyeSlashIcon className="w-4 h-4" />
@@ -429,6 +439,8 @@ const SettingsModal = ({
             {t('settings.addons')}
           </h3>
 
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400/70 dark:text-gray-500/70 mt-1 mb-2">Dashboard widgets</p>
+
           {/* Gold price chart */}
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
@@ -474,6 +486,8 @@ const SettingsModal = ({
             <Toggle enabled={showHealthScore} onToggle={onToggleHealthScore} />
           </div>
 
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400/70 dark:text-gray-500/70 mt-1 mb-2">Organize &amp; find</p>
+
           {/* Search notes */}
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
@@ -510,6 +524,8 @@ const SettingsModal = ({
             </button>
           )}
 
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400/70 dark:text-gray-500/70 mt-1 mb-2">Net worth &amp; debt</p>
+
           {/* Debt / loan tracker */}
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
@@ -527,6 +543,8 @@ const SettingsModal = ({
             </div>
             <Toggle enabled={featureNetWorth} onToggle={onToggleFeatureNetWorth} />
           </div>
+
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400/70 dark:text-gray-500/70 mt-1 mb-2">Faster entry</p>
 
           {/* Quick add */}
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
@@ -564,6 +582,8 @@ const SettingsModal = ({
             <Toggle enabled={featureTemplates} onToggle={onToggleFeatureTemplates} />
           </div>
 
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400/70 dark:text-gray-500/70 mt-1 mb-2">Budgeting</p>
+
           {/* Budget Limits */}
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
@@ -582,11 +602,13 @@ const SettingsModal = ({
             <Toggle enabled={featureEnvelopes} onToggle={onToggleFeatureEnvelopes} />
           </div>
 
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400/70 dark:text-gray-500/70 mt-1 mb-2">Scanning &amp; import</p>
+
           {/* Receipt Scanning (OCR) */}
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
               <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Receipt Scanning (OCR)</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">Scan a photo to prefill amount/tag/date — on-device, nothing is sent anywhere</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Scan a photo to prefill amount/tag/date — the photo itself is processed on-device and never uploaded</p>
             </div>
             <Toggle enabled={featureReceiptScan} onToggle={onToggleFeatureReceiptScan} />
           </div>
@@ -617,6 +639,8 @@ const SettingsModal = ({
             </div>
             <Toggle enabled={featureQrImport} onToggle={onToggleFeatureQrImport} />
           </div>
+
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400/70 dark:text-gray-500/70 mt-1 mb-2">Tax</p>
 
           {/* Tax calculator */}
           <div className="mb-4">
@@ -856,6 +880,16 @@ const SettingsModal = ({
         )}
       </div>
     </div>
+
+    <ConfirmModal
+      isOpen={confirmDisablePin}
+      onClose={() => setConfirmDisablePin(false)}
+      onConfirm={confirmDisablePinNow}
+      title="Turn off PIN lock?"
+      message="This immediately decrypts and unlocks all of your financial data on this device — anyone with access to it will be able to open the app without a PIN."
+      confirmLabel="Turn off"
+    />
+    </>
   );
 };
 

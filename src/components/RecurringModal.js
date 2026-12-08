@@ -5,6 +5,7 @@ import {
 } from '../utils/recurring';
 import { DEFAULT_ACCOUNT_ID } from '../utils/accounts';
 import AccountSelect from './AccountSelect';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const FREQUENCIES = [
   { value: 'daily',   label: 'Daily'   },
@@ -22,6 +23,7 @@ const EMPTY_FORM = {
 };
 
 const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts }) => {
+  useEscapeToClose(isOpen, onClose);
   const [items,   setItems]   = useState([]);
   const [showing, setShowing] = useState(false); // showing add/edit form
   const [editId,  setEditId]  = useState(null);
@@ -84,11 +86,11 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-gray-50 dark:bg-gray-950 flex flex-col">
+    <div className="fixed inset-0 z-50 bg-gray-50 dark:bg-gray-950 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0">
         <h2 className="text-base font-semibold text-gray-800 dark:text-white">Recurring Transactions</h2>
-        <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+        <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
           <XMarkIcon className="w-5 h-5" />
         </button>
       </div>

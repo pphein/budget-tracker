@@ -71,6 +71,7 @@ const CurrencyConverter = ({ rates }) => {
           {/* Swap */}
           <button
             onClick={swap}
+            aria-label="Swap currencies"
             className="p-2.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 active:bg-gray-200 dark:active:bg-gray-700 flex-shrink-0"
           >
             <ArrowsRightLeftIcon className="w-4 h-4" />

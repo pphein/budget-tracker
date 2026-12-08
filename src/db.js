@@ -81,10 +81,14 @@ export const getTransactions = async () => {
   return Promise.all(raw.map(decryptTransaction));
 };
 
+// Both return the fully decrypted, plain record (with id) so callers can
+// patch their in-memory transaction list directly instead of re-fetching
+// and re-decrypting the entire history after every single save.
 export const addTransaction = async (input) => {
   const record = buildTransactionRecord(input);
   const toStore = await encryptTransaction(record);
-  return store().addTransaction(toStore);
+  const saved = await store().addTransaction(toStore);
+  return decryptTransaction(saved);
 };
 
 export const editTransaction = async (id, updates) => {
@@ -94,7 +98,8 @@ export const editTransaction = async (id, updates) => {
   const existing = await decryptTransaction(existingRaw);
   const merged = { ...existing, ...updates, id };
   const toStore = await encryptTransaction(merged);
-  return store().editTransaction(id, toStore);
+  await store().editTransaction(id, toStore);
+  return merged;
 };
 
 export const deleteTransaction = (...a) => store().deleteTransaction(...a);

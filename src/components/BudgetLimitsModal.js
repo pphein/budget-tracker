@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { getBudgetLimits, setBudgetLimit } from '../utils/budgetLimits';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const BudgetLimitsModal = ({ isOpen, onClose, expenseTags, onChange }) => {
+  useEscapeToClose(isOpen, onClose);
   const [limits, setLimits] = useState({});
 
   useEffect(() => {
@@ -19,7 +21,7 @@ const BudgetLimitsModal = ({ isOpen, onClose, expenseTags, onChange }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-gray-50 dark:bg-gray-950 flex flex-col">
+    <div className="fixed inset-0 z-50 bg-gray-50 dark:bg-gray-950 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0">
         <div>
@@ -28,6 +30,7 @@ const BudgetLimitsModal = ({ isOpen, onClose, expenseTags, onChange }) => {
         </div>
         <button
           onClick={onClose}
+          aria-label="Close"
           className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
         >
           <XMarkIcon className="w-5 h-5" />

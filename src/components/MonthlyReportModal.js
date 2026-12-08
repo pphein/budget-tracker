@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { XMarkIcon, PrinterIcon, ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import useEscapeToClose from '../hooks/useEscapeToClose';
 
 const intlFmt  = new Intl.NumberFormat();
 const intlFmtS = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
@@ -48,6 +49,7 @@ const StatCard = ({ label, value, sub, color }) => {
 };
 
 const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filterMonths }) => {
+  useEscapeToClose(isOpen, onClose);
   const printRef = useRef(null);
   const [trendTag, setTrendTag] = useState('');
 
@@ -255,7 +257,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col">
+    <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
       <div
         className="flex items-center justify-between px-4 py-3 flex-shrink-0"
@@ -280,6 +282,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
           </button>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white"
           >
             <XMarkIcon className="w-5 h-5" />
