@@ -27,6 +27,7 @@ import RecurringVsOneOff from './components/RecurringVsOneOff';
 import TagExpenseHeatmap from './components/TagExpenseHeatmap';
 import SkeletonRows from './components/SkeletonRows';
 import TagSelect from './components/TagSelect';
+import Dropdown from './components/Dropdown';
 import AccountSelect from './components/AccountSelect';
 import AccountsModal from './components/AccountsModal';
 import AccountsSummary from './components/AccountsSummary';
@@ -1038,15 +1039,13 @@ const App = () => {
               {exchangeRates?.rates && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">Currency</span>
-                  <select
+                  <Dropdown
                     value={txCurrency}
-                    onChange={(e) => setTxCurrency(e.target.value)}
-                    className="px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none"
-                  >
-                    {['MMK', 'USD', ...Object.keys(exchangeRates.rates).filter((c) => c !== 'MMK' && c !== 'USD')].map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
+                    onChange={setTxCurrency}
+                    options={['MMK', 'USD', ...Object.keys(exchangeRates.rates).filter((c) => c !== 'MMK' && c !== 'USD')]
+                      .map((c) => ({ value: c, label: c }))}
+                    triggerClassName="flex items-center gap-1 px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
+                  />
                   {txCurrency !== 'MMK' && amount && exchangeRates.rates['MMK'] && (
                     <span className="text-xs text-gray-400 dark:text-gray-500">
                       ≈ {new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(

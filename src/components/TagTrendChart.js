@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import Dropdown from './Dropdown';
+import { getTagColorClasses } from '../utils/tagColors';
 
 const fmtCompact = (v) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v);
 
@@ -39,15 +41,23 @@ const TagTrendChart = ({ transactions, allTags }) => {
         <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)]">
           Tag Trend (12 months)
         </h3>
-        <select
+        <Dropdown
           value={tag}
-          onChange={(e) => setSelectedTag(e.target.value)}
-          className="text-xs px-2 py-1 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none max-w-[130px]"
-        >
-          {expenseTags.map((t) => (
-            <option key={t.id} value={t.name}>{t.name}</option>
-          ))}
-        </select>
+          onChange={setSelectedTag}
+          align="right"
+          options={expenseTags.map((t) => ({
+            value: t.name,
+            label: t.name,
+            icon: <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${getTagColorClasses(t.colorIndex).dot}`} />,
+          }))}
+          triggerClassName="flex items-center gap-1.5 text-xs px-2 py-1 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 max-w-[130px]"
+          renderTrigger={(selected) => (
+            <span className="flex items-center gap-1.5 truncate">
+              {selected?.icon}
+              <span className="truncate">{selected?.label}</span>
+            </span>
+          )}
+        />
       </div>
       <ResponsiveContainer width="100%" height={160}>
         <LineChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
