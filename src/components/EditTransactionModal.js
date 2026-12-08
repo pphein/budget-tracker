@@ -166,7 +166,6 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
                 ref={attachInputRef}
                 type="file"
                 accept="image/*"
-                capture="environment"
                 className="hidden"
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
