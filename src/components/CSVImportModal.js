@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { XMarkIcon, ArrowUpTrayIcon } from '@heroicons/react/24/outline';
 import useEscapeToClose from '../hooks/useEscapeToClose';
+import { DEFAULT_ACCOUNT_ID } from '../utils/accounts';
 
 const parseCSV = (text) => {
   const lines = text.trim().split('\n');
@@ -18,7 +19,7 @@ const parseCSV = (text) => {
   });
 };
 
-const CSVImportModal = ({ isOpen, onClose, allTags, onImport }) => {
+const CSVImportModal = ({ isOpen, onClose, allTags, accounts, featureAccounts, onImport }) => {
   useEscapeToClose(isOpen, onClose);
   const [rows, setRows]         = useState(null);
   const [headers, setHeaders]   = useState([]);
@@ -27,12 +28,18 @@ const CSVImportModal = ({ isOpen, onClose, allTags, onImport }) => {
   const [colDate, setColDate]   = useState('');
   const [colNotes, setColNotes] = useState('');
   const [colType, setColType]   = useState('');
+  const [colFromAcct, setColFromAcct] = useState('');
+  const [colToAcct, setColToAcct]     = useState('');
   const [defType, setDefType]   = useState('expense');
   const [defTag, setDefTag]     = useState('');
+  const [defFromAcct, setDefFromAcct] = useState(DEFAULT_ACCOUNT_ID);
+  const [defToAcct, setDefToAcct]     = useState('');
   const [importing, setImporting] = useState(false);
   const [result, setResult]     = useState(null);
 
   if (!isOpen) return null;
+
+  const canTransfer = !!featureAccounts && (accounts?.length || 0) > 1;
 
   const handleFile = (e) => {
     const file = e.target.files?.[0];
@@ -75,7 +82,22 @@ const CSVImportModal = ({ isOpen, onClose, allTags, onImport }) => {
 
       const notes = colNotes ? row[headers.indexOf(colNotes)] || '' : '';
       const typeRaw = colType ? row[headers.indexOf(colType)] : defType;
-      const type = ['income', 'expense'].includes((typeRaw || '').toLowerCase()) ? typeRaw.toLowerCase() : defType;
+      const recognizedTypes = canTransfer ? ['income', 'expense', 'transfer'] : ['income', 'expense'];
+      const type = recognizedTypes.includes((typeRaw || '').toLowerCase()) ? typeRaw.toLowerCase() : defType;
+
+      if (type === 'transfer') {
+        const fromRaw = colFromAcct ? row[headers.indexOf(colFromAcct)] : null;
+        const toRaw   = colToAcct   ? row[headers.indexOf(colToAcct)]   : null;
+        const matchAccount = (raw, fallbackId) => {
+          const found = accounts.find((a) => a.name.toLowerCase() === (raw || '').toLowerCase());
+          return found ? found.id : fallbackId;
+        };
+        const accountId   = matchAccount(fromRaw, defFromAcct);
+        const toAccountId = matchAccount(toRaw, defToAcct);
+        if (!toAccountId || toAccountId === accountId) continue; // skip invalid/ambiguous transfer rows rather than mis-saving them
+        toImport.push({ type, tag, amount, date, notes, accountId, toAccountId });
+        continue;
+      }
 
       toImport.push({ type, tag, amount, date, notes });
     }
@@ -130,6 +152,12 @@ const CSVImportModal = ({ isOpen, onClose, allTags, onImport }) => {
                   <ColSelect label="Category"  value={colTag}   onChange={setColTag}   />
                   <ColSelect label="Notes"     value={colNotes} onChange={setColNotes} />
                   <ColSelect label="Type (income/expense)" value={colType} onChange={setColType} />
+                  {canTransfer && (
+                    <>
+                      <ColSelect label="From Account" value={colFromAcct} onChange={setColFromAcct} />
+                      <ColSelect label="To Account"   value={colToAcct}   onChange={setColToAcct}   />
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -143,6 +171,7 @@ const CSVImportModal = ({ isOpen, onClose, allTags, onImport }) => {
                       className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none">
                       <option value="expense">Expense</option>
                       <option value="income">Income</option>
+                      {canTransfer && <option value="transfer">Transfer</option>}
                     </select>
                   </div>
                   <div>
@@ -153,6 +182,25 @@ const CSVImportModal = ({ isOpen, onClose, allTags, onImport }) => {
                       {allTags.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
                     </select>
                   </div>
+                  {canTransfer && (
+                    <>
+                      <div>
+                        <label className="text-xs text-gray-400">Default from account</label>
+                        <select value={defFromAcct} onChange={(e) => setDefFromAcct(e.target.value)}
+                          className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none">
+                          {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-400">Default to account</label>
+                        <select value={defToAcct} onChange={(e) => setDefToAcct(e.target.value)}
+                          className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none">
+                          <option value="">Select…</option>
+                          {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                        </select>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 

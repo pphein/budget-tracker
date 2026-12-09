@@ -44,6 +44,11 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
   useEscapeToClose(isOpen, onClose);
   const [trendTag, setTrendTag] = useState('');
   const reportBodyRef = useRef(null);
+  const headerRef     = useRef(null);
+  const insightsRef  = useRef(null);
+  const breakdownRef = useRef(null);
+  const trendRef     = useRef(null);
+  const balanceRef   = useRef(null);
 
   if (!isOpen) return null;
 
@@ -86,6 +91,13 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
   const txCount = thisMonth.length;
   const incPct  = pctChange(income, lastInc);
   const expPct  = pctChange(expense, lastExp);
+
+  // Transfers are intentionally excluded from income/expense/budget math
+  // elsewhere (a transfer isn't spending or earning), but that meant they
+  // were invisible in this report too — surface a simple summary instead.
+  const transferTxns  = thisMonth.filter((t) => t.type === 'transfer');
+  const transferTotal = transferTxns.reduce((s, t) => s + parseFloat(t.amount || 0), 0);
+  const transferCount = transferTxns.length;
 
   // Tag breakdown — show the top 6 tags plus an "Other" row summing the
   // remainder, so the displayed amounts/percentages always add up to the
@@ -221,7 +233,10 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
     // picker pills) — html2canvas renders the live DOM and doesn't know
     // about @media print rules, so these must be hidden manually, the same
     // way the print stylesheet hides them for window.print().
-    const hiddenEls = Array.from(node.querySelectorAll('.print\\:hidden'));
+    const hiddenEls = [
+      ...Array.from(node.querySelectorAll('.print\\:hidden')),
+      ...Array.from(headerRef.current ? headerRef.current.querySelectorAll('.print\\:hidden') : []),
+    ];
     const prevDisplay = hiddenEls.map((el) => el.style.display);
     hiddenEls.forEach((el) => { el.style.display = 'none'; });
 
@@ -238,34 +253,67 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
     node.style.maxHeight = 'none';
 
     try {
-      const canvas = await html2canvas(node, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        windowWidth: node.scrollWidth,
-        windowHeight: node.scrollHeight,
-      });
-
       const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-      const pdfWidth      = doc.internal.pageSize.getWidth();
-      const pdfHeight     = doc.internal.pageSize.getHeight();
-      const pxToMm        = pdfWidth / canvas.width;
-      const pageHeightPx  = pdfHeight / pxToMm;
+      const pdfWidth  = doc.internal.pageSize.getWidth();
+      const pdfHeight = doc.internal.pageSize.getHeight();
+      const topMargin = 10;
+      let y = topMargin;
 
-      let renderedPx = 0;
-      let firstPage = true;
-      while (renderedPx < canvas.height) {
-        const sliceHeightPx = Math.min(pageHeightPx, canvas.height - renderedPx);
-        const pageCanvas = document.createElement('canvas');
-        pageCanvas.width  = canvas.width;
-        pageCanvas.height = sliceHeightPx;
-        pageCanvas.getContext('2d').drawImage(
-          canvas, 0, renderedPx, canvas.width, sliceHeightPx, 0, 0, canvas.width, sliceHeightPx
-        );
-        if (!firstPage) doc.addPage();
-        doc.addImage(pageCanvas.toDataURL('image/png'), 'PNG', 0, 0, pdfWidth, sliceHeightPx * pxToMm);
-        renderedPx += sliceHeightPx;
-        firstPage = false;
+      // Slices one oversized canvas across as many pages as it needs,
+      // starting a fresh page for each slice — the fallback for a single
+      // section (e.g. a long balance table) that's taller than one page
+      // on its own.
+      const addSlicedAcrossPages = (canvas, pxToMm) => {
+        const pageHeightPx = (pdfHeight - topMargin) / pxToMm;
+        let renderedPx = 0;
+        while (renderedPx < canvas.height) {
+          const sliceHeightPx = Math.min(pageHeightPx, canvas.height - renderedPx);
+          const pageCanvas = document.createElement('canvas');
+          pageCanvas.width  = canvas.width;
+          pageCanvas.height = sliceHeightPx;
+          pageCanvas.getContext('2d').drawImage(
+            canvas, 0, renderedPx, canvas.width, sliceHeightPx, 0, 0, canvas.width, sliceHeightPx
+          );
+          doc.addImage(pageCanvas.toDataURL('image/png'), 'PNG', 0, y, pdfWidth, sliceHeightPx * pxToMm);
+          renderedPx += sliceHeightPx;
+          if (renderedPx < canvas.height) { doc.addPage(); y = topMargin; }
+        }
+      };
+
+      const sectionRefs = [headerRef, insightsRef, breakdownRef, trendRef, balanceRef];
+      let firstSectionOnPage = true;
+      for (const ref of sectionRefs) {
+        const sectionNode = ref.current;
+        if (!sectionNode) continue;
+
+        const canvas = await html2canvas(sectionNode, {
+          scale: 2,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          windowWidth: sectionNode.scrollWidth,
+          windowHeight: sectionNode.scrollHeight,
+        });
+        const pxToMm = pdfWidth / canvas.width;
+        const imgHeightMm = canvas.height * pxToMm;
+        const marginBottom = 6;
+
+        if (imgHeightMm > pdfHeight - topMargin) {
+          // Section is taller than a full page even on its own — fall back
+          // to slicing just this section across multiple pages.
+          if (!firstSectionOnPage) { doc.addPage(); y = topMargin; }
+          addSlicedAcrossPages(canvas, pxToMm);
+          y = pdfHeight; // force the next section onto a new page
+          firstSectionOnPage = true;
+          continue;
+        }
+
+        if (!firstSectionOnPage && y + imgHeightMm > pdfHeight) {
+          doc.addPage();
+          y = topMargin;
+        }
+        doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, y, pdfWidth, imgHeightMm);
+        y += imgHeightMm + marginBottom;
+        firstSectionOnPage = false;
       }
 
       doc.save(`report-${cy}-${String(cm).padStart(2, '0')}.pdf`);
@@ -282,6 +330,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
     <div className="print-area fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col print:static print:block print:h-auto" role="dialog" aria-modal="true">
       {/* Header */}
       <div
+        ref={headerRef}
         className="flex items-center justify-between px-4 py-3 flex-shrink-0"
         style={{ background: 'var(--primary-500)' }}
       >
@@ -325,7 +374,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
         {thisMonth.length === 0 ? (
           <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-6">No transactions in {monthName}.</p>
         ) : (
-        <>
+        <div ref={insightsRef}>
         <Section title="Spending Insights" />
         <div className="grid grid-cols-2 gap-2 mb-1">
           <StatCard label="Income"  value={fmt(income)}  color="green"
@@ -340,6 +389,15 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
             color={savings !== null && savings >= 0 ? 'primary' : 'red'} />
         </div>
 
+        {transferCount > 0 && (
+          <div className="flex items-center justify-between px-3 py-2 mb-1 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+            <span className="text-xs text-gray-500 dark:text-gray-400">Transferred this month</span>
+            <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+              {fmt(transferTotal)} · {transferCount} transfer{transferCount !== 1 ? 's' : ''}
+            </span>
+          </div>
+        )}
+
         {/* ── Spending Habits ── */}
         <Section title="Spending Habits" />
         <div className="grid grid-cols-2 gap-2 mb-1">
@@ -353,12 +411,12 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
             <StatCard key={label} label={label} value={value} color={color} />
           ))}
         </div>
-        </>
+        </div>
         )}
 
         {/* ── Expense Breakdown ── */}
         {topTags.length > 0 && (
-          <>
+          <div ref={breakdownRef}>
             <Section title="Expense Breakdown" />
             <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 mb-2">
               <ResponsiveContainer width="100%" height={Math.max(100, breakdownRows.length * 28)}>
@@ -400,12 +458,12 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
                 </tbody>
               </table>
             </div>
-          </>
+          </div>
         )}
 
         {/* ── Tag Trend ── */}
         {expenseTags.length > 0 && (
-          <>
+          <div ref={trendRef}>
             <Section title={`Category Trend (12 months) — ${activeTrendTag}`} />
             <div className="flex gap-2 overflow-x-auto pb-1 mb-2 print:hidden">
               {expenseTags.slice(0, 8).map((t) => (
@@ -435,12 +493,12 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
                 </LineChart>
               </ResponsiveContainer>
             </div>
-          </>
+          </div>
         )}
 
         {/* ── Balance Table ── */}
         {balanceRows.length > 0 && (
-          <>
+          <div ref={balanceRef}>
             <Section title="Balance (12 months)" />
             <p className="text-[11px] text-gray-400 dark:text-gray-500 -mt-2 mb-2">
               "Cumulative" is a running total starting from the first month shown below — not your actual account balance.
@@ -489,7 +547,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
                 </tfoot>
               </table>
             </div>
-          </>
+          </div>
         )}
 
       </div>

@@ -716,7 +716,7 @@ const App = () => {
 
   const handleAddTag = async (tagData) => {
     const all = await getTags();
-    const colorIndex = all.length % 10;
+    const colorIndex = tagData.colorIndex ?? (all.length % 10);
     await addTag({ ...tagData, colorIndex });
     await reloadTags();
     showToast('Category added');
@@ -1402,6 +1402,24 @@ const App = () => {
                   + {t('transfer.button')}
                 </button>
               </div>
+              {featureTemplates && templates.filter((tpl) => tpl.type === 'transfer').length > 0 && (
+                <div className="flex gap-2 overflow-x-auto pb-1 mb-2 -mx-1 px-1">
+                  {templates.filter((tpl) => tpl.type === 'transfer').map((tpl) => (
+                    <button
+                      key={`tpl-${tpl.id}`}
+                      type="button"
+                      onClick={() => {
+                        setEditingTransfer({ tag: tpl.tag, amount: tpl.amount, notes: tpl.notes || '', accountId: tpl.accountId, toAccountId: tpl.toAccountId });
+                        setIsTransferOpen(true);
+                      }}
+                      className="flex-shrink-0 px-3 py-1.5 rounded-xl text-left active:opacity-80 bg-[var(--primary-50)] dark:bg-[var(--primary-900)]/30 border border-[var(--primary-200)] dark:border-[var(--primary-700)]"
+                    >
+                      <span className="block text-xs font-medium text-gray-700 dark:text-gray-200">{tpl.label}</span>
+                      <span className="block text-xs text-gray-400 dark:text-gray-500">{new Intl.NumberFormat().format(tpl.amount)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <RecordList
                 type="transfer"
                 records={transactions.filter((tx) => tx.type === 'transfer')}
@@ -1741,6 +1759,8 @@ const App = () => {
         onClose={() => setIsTemplatesOpen(false)}
         templates={templates}
         allTags={allTags}
+        accounts={accounts}
+        featureAccounts={featureAccounts}
         onAdd={handleAddTemplate}
         onDelete={handleDelTemplate}
       />
@@ -1757,6 +1777,8 @@ const App = () => {
         isOpen={isCSVOpen}
         onClose={() => setIsCSVOpen(false)}
         allTags={allTags}
+        accounts={accounts}
+        featureAccounts={featureAccounts}
         onImport={handleCSVImport}
       />
 

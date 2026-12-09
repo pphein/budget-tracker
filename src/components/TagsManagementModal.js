@@ -1,19 +1,41 @@
 import React, { useState, useEffect } from 'react';
 import { XMarkIcon, PencilIcon, TrashIcon, CheckIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
-import { getTagColorClasses } from '../utils/tagColors';
+import { getTagColorClasses, TAG_COLORS } from '../utils/tagColors';
 import useEscapeToClose from '../hooks/useEscapeToClose';
+
+const ColorSwatchPicker = ({ value, onChange }) => (
+  <div className="flex flex-wrap gap-2">
+    {TAG_COLORS.map((c, i) => (
+      <button
+        key={i}
+        type="button"
+        onClick={() => onChange(i)}
+        aria-label={`Color ${i + 1}`}
+        className={`w-6 h-6 rounded-full ${c.dot} ${
+          value === i ? 'ring-2 ring-offset-1 ring-[var(--primary-500)] dark:ring-offset-gray-900' : ''
+        }`}
+      />
+    ))}
+  </div>
+);
 
 const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit, onSync, activeType }) => {
   useEscapeToClose(isOpen, onClose);
   const [tabType, setTabType]         = useState(activeType || 'income');
   const [newTagName, setNewTagName]   = useState('');
+  const [newColorIndex, setNewColorIndex] = useState(0);
   const [editingId, setEditingId]     = useState(null);
   const [editingName, setEditingName] = useState('');
+  const [editingColorIndex, setEditingColorIndex] = useState(0);
   const [error, setError]             = useState('');
 
   useEffect(() => {
     if (isOpen) { setTabType(activeType || 'income'); }
   }, [isOpen, activeType]);
+
+  useEffect(() => {
+    setNewColorIndex(allTags.length % TAG_COLORS.length);
+  }, [isOpen, tabType, allTags.length]);
 
   const typeTags = allTags.filter((t) => t.type === tabType);
 
@@ -24,11 +46,12 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
       setError('Category already exists'); return;
     }
     setError('');
-    await onAdd({ name, type: tabType });
+    await onAdd({ name, type: tabType, colorIndex: newColorIndex });
     setNewTagName('');
+    setNewColorIndex((allTags.length + 1) % TAG_COLORS.length);
   };
 
-  const startEdit = (tag) => { setEditingId(tag.id); setEditingName(tag.name); setError(''); };
+  const startEdit = (tag) => { setEditingId(tag.id); setEditingName(tag.name); setEditingColorIndex(tag.colorIndex ?? 0); setError(''); };
 
   const saveEdit = async (tag) => {
     const name = editingName.trim();
@@ -37,7 +60,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
       setError('Category name already exists'); return;
     }
     setError('');
-    await onEdit(tag.id, { name });
+    await onEdit(tag.id, { name, colorIndex: editingColorIndex });
     setEditingId(null);
   };
 
@@ -94,20 +117,23 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
             <div key={tag.id} className="flex items-center gap-2 p-3 rounded-xl bg-gray-50 dark:bg-gray-800">
               <span className={`w-3 h-3 rounded-full flex-shrink-0 ${colors.dot}`} />
               {editingId === tag.id ? (
-                <>
-                  <input
-                    value={editingName}
-                    onChange={(e) => setEditingName(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && saveEdit(tag)}
-                    className="flex-1 border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
-                  <button onClick={() => saveEdit(tag)} className="p-1 text-green-500 hover:text-green-600">
-                    <CheckIcon className="w-4 h-4" />
-                  </button>
-                  <button onClick={() => setEditingId(null)} className="p-1 text-gray-400 hover:text-gray-500">
-                    <XMarkIcon className="w-4 h-4" />
-                  </button>
-                </>
+                <div className="flex-1 flex flex-col gap-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={editingName}
+                      onChange={(e) => setEditingName(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && saveEdit(tag)}
+                      className="flex-1 border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    />
+                    <button onClick={() => saveEdit(tag)} className="p-1 text-green-500 hover:text-green-600">
+                      <CheckIcon className="w-4 h-4" />
+                    </button>
+                    <button onClick={() => setEditingId(null)} className="p-1 text-gray-400 hover:text-gray-500">
+                      <XMarkIcon className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <ColorSwatchPicker value={editingColorIndex} onChange={setEditingColorIndex} />
+                </div>
               ) : (
                 <>
                   <span className={`flex-1 text-sm px-2 py-0.5 rounded-full font-medium ${colors.bg}`}>
@@ -127,8 +153,9 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
       </div>
 
       {/* Add new tag */}
-      <div className="p-4 border-t border-gray-200 dark:border-gray-700">
+      <div className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
         {error && <p className="text-xs text-red-500 mb-2">{error}</p>}
+        <ColorSwatchPicker value={newColorIndex} onChange={setNewColorIndex} />
         <div className="flex gap-2">
           <input
             type="text"

@@ -52,12 +52,13 @@ export const processDueRecurring = () => {
     let cur = { ...r };
     while (cur.nextDate <= today) {
       toCreate.push({
-        type:      cur.type,
-        tag:       cur.tag,
-        amount:    cur.amount,
-        notes:     cur.notes || '',
-        date:      new Date(cur.nextDate + 'T12:00:00').toISOString(),
-        accountId: cur.accountId || DEFAULT_ACCOUNT_ID,
+        type:        cur.type,
+        tag:         cur.tag,
+        amount:      cur.amount,
+        notes:       cur.notes || '',
+        date:        new Date(cur.nextDate + 'T12:00:00').toISOString(),
+        accountId:   cur.accountId || DEFAULT_ACCOUNT_ID,
+        toAccountId: cur.toAccountId,
       });
       cur = { ...cur, nextDate: advanceDate(cur.nextDate, cur.frequency) };
     }

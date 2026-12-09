@@ -63,7 +63,7 @@ const TransferModal = ({ isOpen, onClose, onSave, transaction, tags, accounts })
       <div className="relative w-full max-w-sm rounded-2xl bg-white dark:bg-gray-800 shadow-xl">
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 dark:border-gray-700">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">
-            {transaction ? t('transfer.editTitle') : t('transfer.addTitle')}
+            {transaction?.id ? t('transfer.editTitle') : t('transfer.addTitle')}
           </h2>
           <button
             onClick={onClose}

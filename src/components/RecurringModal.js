@@ -19,7 +19,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 const EMPTY_FORM = {
   type: 'expense', tag: '', amount: '', frequency: 'monthly',
-  nextDate: today(), notes: '', accountId: DEFAULT_ACCOUNT_ID,
+  nextDate: today(), notes: '', accountId: DEFAULT_ACCOUNT_ID, toAccountId: '',
 };
 
 const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts }) => {
@@ -44,14 +44,16 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
 
   const handleSave = () => {
     if (!form.amount || !form.tag) return;
+    if (form.type === 'transfer' && (!form.toAccountId || form.toAccountId === form.accountId)) return;
     const data = {
-      type:      form.type,
-      tag:       form.tag,
-      amount:    parseFloat(form.amount),
-      frequency: form.frequency,
-      nextDate:  form.nextDate,
-      notes:     form.notes,
-      accountId: form.accountId || DEFAULT_ACCOUNT_ID,
+      type:        form.type,
+      tag:         form.tag,
+      amount:      parseFloat(form.amount),
+      frequency:   form.frequency,
+      nextDate:    form.nextDate,
+      notes:       form.notes,
+      accountId:   form.accountId || DEFAULT_ACCOUNT_ID,
+      toAccountId: form.type === 'transfer' ? (form.toAccountId || undefined) : undefined,
     };
     if (editId != null) editRecurring(editId, data);
     else                addRecurring(data);
@@ -62,13 +64,14 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
   const handleEdit = (item) => {
     setEditId(item.id);
     setForm({
-      type:      item.type,
-      tag:       item.tag,
-      amount:    String(item.amount),
-      frequency: item.frequency,
-      nextDate:  item.nextDate,
-      notes:     item.notes || '',
-      accountId: item.accountId || DEFAULT_ACCOUNT_ID,
+      type:        item.type,
+      tag:         item.tag,
+      amount:      String(item.amount),
+      frequency:   item.frequency,
+      nextDate:    item.nextDate,
+      notes:       item.notes || '',
+      accountId:   item.accountId || DEFAULT_ACCOUNT_ID,
+      toAccountId: item.toAccountId || '',
     });
     setShowing(true);
   };
@@ -106,13 +109,13 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
 
             {/* Type toggle */}
             <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
-              {['income', 'expense'].map((t) => (
+              {(featureAccounts && accounts?.length > 1 ? ['income', 'expense', 'transfer'] : ['income', 'expense']).map((t) => (
                 <button
                   key={t}
                   onClick={() => { set('type', t); set('tag', ''); }}
                   className={`flex-1 py-2 text-xs font-medium capitalize transition-colors ${
                     form.type === t
-                      ? t === 'income' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+                      ? t === 'income' ? 'bg-green-500 text-white' : t === 'expense' ? 'bg-red-500 text-white' : 'bg-blue-500 text-white'
                       : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
                   }`}
                 >
@@ -183,7 +186,21 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
             />
 
             {/* Account */}
-            {featureAccounts && (
+            {featureAccounts && form.type === 'transfer' ? (
+              <>
+                <div>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">From account</label>
+                  <AccountSelect accounts={accounts || []} value={form.accountId} onChange={(id) => set('accountId', id)} />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">To account</label>
+                  <AccountSelect accounts={accounts || []} value={form.toAccountId} onChange={(id) => set('toAccountId', id)} />
+                  {!!form.toAccountId && form.toAccountId === form.accountId && (
+                    <p className="text-xs text-red-500 mt-1">From and To accounts must be different</p>
+                  )}
+                </div>
+              </>
+            ) : featureAccounts && (
               <AccountSelect accounts={accounts || []} value={form.accountId} onChange={(id) => set('accountId', id)} />
             )}
 
@@ -197,7 +214,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
               </button>
               <button
                 onClick={handleSave}
-                disabled={!form.amount || !form.tag}
+                disabled={!form.amount || !form.tag || (form.type === 'transfer' && (!form.toAccountId || form.toAccountId === form.accountId))}
                 className="flex-1 py-2.5 rounded-xl bg-[var(--primary-500)] disabled:opacity-40 text-white text-sm font-medium"
               >
                 {editId != null ? 'Update' : 'Add'}
@@ -231,7 +248,9 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
                 <span className={`text-xs font-medium px-1.5 py-0.5 rounded-md ${
                   item.type === 'income'
                     ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                    : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                    : item.type === 'expense'
+                    ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                    : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
                 }`}>
                   {item.type}
                 </span>
@@ -242,6 +261,13 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
               <p className="text-base font-bold text-gray-800 dark:text-gray-100">
                 {fmt(item.amount)}
               </p>
+              {item.type === 'transfer' && (
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+                  {accounts?.find((a) => a.id === item.accountId)?.name || '—'}
+                  {' → '}
+                  {accounts?.find((a) => a.id === item.toAccountId)?.name || '—'}
+                </p>
+              )}
               <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
                 {FREQUENCIES.find((f) => f.value === item.frequency)?.label}
                 {' · Next: '}{item.nextDate}
