@@ -28,7 +28,7 @@ const Filter = ({ tags, allTags, selectedTags, setSelectedTags }) => {
         className="w-full flex items-center gap-2 min-h-[40px] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-left"
       >
         {selectedTags.length === 0 ? (
-          <span className="text-sm text-gray-400 flex-1">All Tags</span>
+          <span className="text-sm text-gray-400 flex-1">All Categories</span>
         ) : (
           <div className="flex flex-wrap gap-1 flex-1">
             {selectedTags.map((name) => {
@@ -61,7 +61,7 @@ const Filter = ({ tags, allTags, selectedTags, setSelectedTags }) => {
           <div className="relative bg-white dark:bg-gray-900 rounded-2xl flex flex-col w-full max-w-sm max-h-[72vh]">
             {/* Header */}
             <div className="flex items-center justify-between px-4 pt-4 pb-3 flex-shrink-0">
-              <h3 className="text-base font-semibold text-gray-800 dark:text-white">Filter by Tag</h3>
+              <h3 className="text-base font-semibold text-gray-800 dark:text-white">Filter by Category</h3>
               <button
                 onClick={handleClose}
                 aria-label="Close"
@@ -86,11 +86,11 @@ const Filter = ({ tags, allTags, selectedTags, setSelectedTags }) => {
                   {selectedTags.length === 0 && (
                     <CheckIcon className="w-4 h-4 text-[var(--primary-600)] dark:text-[var(--primary-400)]" />
                   )}
-                  <span className="text-gray-700 dark:text-gray-200">All Tags</span>
+                  <span className="text-gray-700 dark:text-gray-200">All Categories</span>
                 </button>
 
               {tags.length === 0 ? (
-                <p className="text-center text-gray-400 dark:text-gray-500 py-8 text-sm">No tags found</p>
+                <p className="text-center text-gray-400 dark:text-gray-500 py-8 text-sm">No categories found</p>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
                   {tags.map((t) => {
@@ -125,7 +125,7 @@ const Filter = ({ tags, allTags, selectedTags, setSelectedTags }) => {
                 onClick={handleClose}
                 className="w-full py-3 rounded-xl bg-[var(--primary-500)] hover:bg-[var(--primary-600)] text-white text-sm font-medium transition-colors"
               >
-                {selectedTags.length === 0 ? 'Show All' : `Show ${selectedTags.length} tag${selectedTags.length > 1 ? 's' : ''}`}
+                {selectedTags.length === 0 ? 'Show All' : `Show ${selectedTags.length} ${selectedTags.length > 1 ? 'categories' : 'category'}`}
               </button>
             </div>
           </div>

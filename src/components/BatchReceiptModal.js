@@ -96,7 +96,7 @@ const BatchReceiptModal = ({ isOpen, onClose, rows, allTags, onImport }) => {
                     onChange={(e) => updateRow(i, { tag: e.target.value })}
                     className="px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none"
                   >
-                    <option value="">Select tag…</option>
+                    <option value="">Select category…</option>
                     {typeTags.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
                   </select>
                   <input

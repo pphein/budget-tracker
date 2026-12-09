@@ -11,10 +11,17 @@ const AccountsSummary = ({ accounts, transactions, onManage, featureReconciliati
 
   const balanceFor = (id, clearedOnly) =>
     transactions
-      .filter((tx) => (tx.accountId || 'cash') === id && (!clearedOnly || tx.cleared))
+      .filter((tx) => (!clearedOnly || tx.cleared))
       .reduce((acc, tx) => {
-        if (tx.type === 'income')  return acc + parseFloat(tx.amount || 0);
-        if (tx.type === 'expense') return acc - parseFloat(tx.amount || 0);
+        const amt = parseFloat(tx.amount || 0);
+        if (tx.type === 'transfer') {
+          if ((tx.accountId || 'cash') === id) acc -= amt;
+          if (tx.toAccountId === id)           acc += amt;
+          return acc;
+        }
+        if ((tx.accountId || 'cash') !== id) return acc;
+        if (tx.type === 'income')  return acc + amt;
+        if (tx.type === 'expense') return acc - amt;
         return acc;
       }, 0);
 

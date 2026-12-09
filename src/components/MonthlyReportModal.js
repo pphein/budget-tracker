@@ -143,7 +143,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
   const otherTags      = sortedTagTotals.slice(6);
   const otherTagsTotal = otherTags.reduce((s, [, v]) => s + v, 0);
   const breakdownRows  = otherTags.length > 0
-    ? [...topTags, [`Other (${otherTags.length} tag${otherTags.length !== 1 ? 's' : ''})`, otherTagsTotal]]
+    ? [...topTags, [`Other (${otherTags.length} categor${otherTags.length !== 1 ? 'ies' : 'y'})`, otherTagsTotal]]
     : topTags;
   const topExpTag = sortedTagTotals[0]?.[0] || '—';
 
@@ -341,7 +341,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
           ['Saving Streak', `${streak} month${streak !== 1 ? 's' : ''}`],
           [isCurrentRealMonth ? 'Avg Daily (MTD)' : 'Avg Daily', `${fmtS(avgDailySpend)} MMK`],
           ['Peak Spend Day', peakDay],
-          ['Top Expense Tag', topExpTag],
+          ['Top Expense Category', topExpTag],
           ['Best Saving Month', bestSavingMonth],
         ],
         theme: 'grid',
@@ -358,7 +358,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
       doc.autoTable({
         startY: y,
         margin: { left: marginX, right: marginX },
-        head: [['Tag', 'Amount', '%']],
+        head: [['Category', 'Amount', '%']],
         body: breakdownRows.map(([name, val]) => [
           name, fmt(val), expense > 0 ? `${((val / expense) * 100).toFixed(1)}%` : '0%',
         ]),
@@ -371,7 +371,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
 
     // ── Tag Trend ───────────────────────────────────────────────────────────
     if (expenseTags.length > 0) {
-      addSectionTitle(`Tag Trend (12 months) — ${activeTrendTag}`);
+      addSectionTitle(`Category Trend (12 months) — ${activeTrendTag}`);
       await addChartImage(trendChartWrapRef, 55);
       y += 4;
     }
@@ -475,7 +475,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
             { label: 'Saving Streak',     value: `${streak} month${streak !== 1 ? 's' : ''}`, color: streak > 0 ? 'primary' : 'neutral' },
             { label: isCurrentRealMonth ? 'Avg Daily (MTD)' : 'Avg Daily', value: `${fmtS(avgDailySpend)} MMK`, color: 'neutral' },
             { label: 'Peak Spend Day',    value: peakDay,                                      color: 'neutral' },
-            { label: 'Top Expense Tag',   value: topExpTag,                                    color: 'red'     },
+            { label: 'Top Expense Category', value: topExpTag,                                 color: 'red'     },
             { label: 'Best Saving Month', value: bestSavingMonth,                              color: 'green'   },
           ].map(({ label, value, color }) => (
             <StatCard key={label} label={label} value={value} color={color} />
@@ -510,7 +510,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
               <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr style={{ background: 'var(--primary-50)' }}>
-                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-left text-[var(--primary-600)] dark:text-[var(--primary-400)]">Tag</th>
+                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-left text-[var(--primary-600)] dark:text-[var(--primary-400)]">Category</th>
                     <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-[var(--primary-600)] dark:text-[var(--primary-400)]">Amount</th>
                     <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-[var(--primary-600)] dark:text-[var(--primary-400)]">%</th>
                   </tr>
@@ -534,7 +534,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
         {/* ── Tag Trend ── */}
         {expenseTags.length > 0 && (
           <>
-            <Section title={`Tag Trend (12 months) — ${activeTrendTag}`} />
+            <Section title={`Category Trend (12 months) — ${activeTrendTag}`} />
             <div className="flex gap-2 overflow-x-auto pb-1 mb-2 print:hidden">
               {expenseTags.slice(0, 8).map((t) => (
                 <button

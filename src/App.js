@@ -11,6 +11,7 @@ import SummaryCards from './components/SummaryCards';
 import InfoModal from './components/InfoModal';
 import Toast from './components/Toast';
 import EditTransactionModal from './components/EditTransactionModal';
+import TransferModal from './components/TransferModal';
 import DeleteConfirmModal from './components/DeleteConfirmModal';
 import TagsManagementModal from './components/TagsManagementModal';
 import SettingsModal from './components/SettingsModal';
@@ -200,6 +201,8 @@ const App = () => {
   // Modals
   const [editingTx, setEditingTx]               = useState(null);
   const [isEditOpen, setIsEditOpen]             = useState(false);
+  const [editingTransfer, setEditingTransfer]   = useState(null);
+  const [isTransferOpen, setIsTransferOpen]     = useState(false);
   const [deletingTx, setDeletingTx]             = useState(null);
   const [isDeleteOpen, setIsDeleteOpen]         = useState(false);
   const [isTagsOpen, setIsTagsOpen]             = useState(false);
@@ -624,7 +627,7 @@ const App = () => {
 
   const handleAddTransaction = async () => {
     if (!amount) { showInfo('Please enter an amount'); return; }
-    if (!tag)    { showInfo('Please select a tag');    return; }
+    if (!tag)    { showInfo('Please select a category');    return; }
     const allRates     = exchangeRates?.rates ? { ...exchangeRates.rates, USD: 1 } : null;
     const enteredAmt   = parseFloat(amount);
     const isForeign    = txCurrency !== 'MMK' && allRates;
@@ -658,6 +661,21 @@ const App = () => {
     const saved = await editTransaction(id, updates);
     setTransactions((prev) => prev.map((t) => (t.id === id ? saved : t)));
     showToast('Transaction updated');
+  };
+
+  const handleEditTransferClick = useCallback((transaction) => {
+    setEditingTransfer(transaction);
+    setIsTransferOpen(true);
+  }, []);
+
+  const handleSaveTransfer = async (id, data) => {
+    if (id) {
+      await saveEditTransaction(id, data);
+      return;
+    }
+    const saved = await addTransaction({ type: 'transfer', ...data });
+    setTransactions((prev) => [...prev, saved]);
+    showToast('Transfer saved');
   };
 
   const handleDeleteClick = useCallback((transaction) => {
@@ -701,7 +719,7 @@ const App = () => {
     const colorIndex = all.length % 10;
     await addTag({ ...tagData, colorIndex });
     await reloadTags();
-    showToast('Tag added');
+    showToast('Category added');
   };
 
   const handleDeleteTag = async (id) => {
@@ -711,13 +729,13 @@ const App = () => {
     if (tag && !typeTags.some((t) => t.name === tag)) {
       setTag(typeTags[0]?.name || '');
     }
-    showToast('Tag deleted', 'delete');
+    showToast('Category deleted', 'delete');
   };
 
   const handleEditTag = async (id, updates) => {
     await editTag(id, updates);
     await reloadTags();
-    showToast('Tag updated');
+    showToast('Category updated');
   };
 
   const handleSyncTags = async () => {
@@ -725,7 +743,7 @@ const App = () => {
     setAllTags(updated);
     const typeTags = updated.filter((t) => t.type === activeTab);
     setTags(typeTags);
-    showToast('Tags synced');
+    showToast('Categories synced');
   };
 
   // ─── Templates ────────────────────────────────────────────────────────────
@@ -781,7 +799,7 @@ const App = () => {
   // ─── Split transaction save ────────────────────────────────────────────────
   const handleSaveSplit = async () => {
     const valid = splitRows.filter((r) => r.tag && r.amount && parseFloat(r.amount) > 0);
-    if (valid.length < 2) { showInfo('Add at least 2 split rows with tag and amount'); return; }
+    if (valid.length < 2) { showInfo('Add at least 2 split rows with category and amount'); return; }
     const saved = await Promise.all(valid.map((r) => addTransaction({
       type: activeTab, tag: r.tag, amount: parseFloat(r.amount),
       date: date.toISOString(), notes, accountId: selectedAccountId || DEFAULT_ACCOUNT_ID,
@@ -1182,7 +1200,7 @@ const App = () => {
                         onChange={(e) => setSplitRows((prev) => prev.map((r, j) => j === i ? { ...r, tag: e.target.value } : r))}
                         className="flex-1 px-2 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none"
                       >
-                        <option value="">Tag…</option>
+                        <option value="">Category…</option>
                         {tags.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
                       </select>
                       <input
@@ -1318,7 +1336,7 @@ const App = () => {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search tag or note…"
+                    placeholder="Search category or note…"
                     className="flex-1 bg-transparent text-sm text-gray-800 dark:text-gray-200 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500"
                   />
                   {searchQuery && (
@@ -1371,6 +1389,31 @@ const App = () => {
           <HabitsCard transactions={transactions} />
           {featureAccounts && (
             <AccountsSummary accounts={accounts} transactions={transactions} onManage={() => setIsAccountsOpen(true)} featureReconciliation={featureReconciliation} />
+          )}
+
+          {featureAccounts && (
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-3 shadow-sm mb-3">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)]">{t('transfer.button')}</h3>
+                <button
+                  onClick={() => { setEditingTransfer(null); setIsTransferOpen(true); }}
+                  className="px-2.5 py-1.5 rounded-lg bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-xs font-medium"
+                >
+                  + {t('transfer.button')}
+                </button>
+              </div>
+              <RecordList
+                type="transfer"
+                records={transactions.filter((tx) => tx.type === 'transfer')}
+                allTags={allTags}
+                handleDeleteTransaction={handleDeleteClick}
+                handleEditTransaction={handleEditTransferClick}
+                formatDateTime={formatDate}
+                featureReconciliation={false}
+                onToggleCleared={() => {}}
+                onShareSelected={handleShareSelectedTransactions}
+              />
+            </div>
           )}
 
           <SavingsGoals goals={goals} transactions={transactions} onManage={() => setIsGoalsOpen(true)} />
@@ -1591,7 +1634,16 @@ const App = () => {
         onDelete={handleDeleteTag}
         onEdit={handleEditTag}
         onSync={handleSyncTags}
-        activeType={activeTab !== 'balance' ? activeTab : 'income'}
+        activeType={activeTab !== 'balance' ? activeTab : 'transfer'}
+      />
+
+      <TransferModal
+        isOpen={isTransferOpen}
+        onClose={() => setIsTransferOpen(false)}
+        onSave={handleSaveTransfer}
+        transaction={editingTransfer}
+        tags={allTags.filter((t) => t.type === 'transfer')}
+        accounts={accounts}
       />
 
       <EditTransactionModal

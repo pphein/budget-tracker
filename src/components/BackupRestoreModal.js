@@ -154,7 +154,7 @@ const BackupRestoreModal = ({ isOpen, onClose, onRestored }) => {
               </Dialog.Title>
             </div>
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">
-              This will permanently delete all current transactions, tags, goals, reminders, and other
+              This will permanently delete all current transactions, categories, goals, reminders, and other
               data on this device and replace them with the contents of this backup. This cannot be undone.
             </p>
             {error && <p className="text-xs text-red-500 mb-3">{error}</p>}

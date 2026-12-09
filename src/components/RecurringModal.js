@@ -127,7 +127,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
               onChange={(e) => set('tag', e.target.value)}
               className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none"
             >
-              <option value="">Select tag…</option>
+              <option value="">Select category…</option>
               {typeTags.map((t) => (
                 <option key={t.id} value={t.name}>{t.name}</option>
               ))}

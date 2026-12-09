@@ -92,7 +92,7 @@ const QRImportModal = ({ isOpen, onClose, onImported }) => {
               <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="bg-gray-50 dark:bg-gray-800">
-                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-left">Tag</th>
+                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-left">Category</th>
                     <th className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-right">Amount</th>
                     <th className="border border-gray-200 dark:border-gray-700 px-2 py-1 text-left">Date</th>
                   </tr>

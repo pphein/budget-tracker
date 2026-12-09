@@ -125,7 +125,7 @@ export const restoreFromEnvelope = async (envelope, password) => {
     addTransaction({
       type: t.type, tag: t.tag, amount: t.amount, date: t.date, notes: t.notes,
       currency: t.currency, origAmount: t.origAmount, attachment: t.attachment,
-      deletedAt: t.deletedAt, accountId: t.accountId,
+      deletedAt: t.deletedAt, accountId: t.accountId, toAccountId: t.toAccountId,
     })));
 
   const writeJSON = (key, val, fallback) =>

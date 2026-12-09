@@ -39,7 +39,7 @@ const TagTrendChart = ({ transactions, allTags }) => {
     <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm mb-3">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)]">
-          Tag Trend (12 months)
+          Category Trend (12 months)
         </h3>
         <Dropdown
           value={tag}

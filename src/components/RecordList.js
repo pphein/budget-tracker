@@ -99,7 +99,7 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
     const [XLSX, { saveAs }] = await Promise.all([import('xlsx'), import('file-saver')]);
     const worksheet = XLSX.utils.json_to_sheet(
       sorted.map((r) => ({
-        Tag:    sanitizeCell(r.tag),
+        Category: sanitizeCell(r.tag),
         Amount: r.amount,
         Date:   r.date,
         Note:   sanitizeCell(r.notes || ''),
@@ -137,7 +137,7 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
                 className="border border-gray-300 dark:border-gray-600 px-3 py-2 cursor-pointer select-none text-left"
                 onClick={() => toggleSort('tag')}
               >
-                Tag <SortIcon column="tag" sortKey={sortKey} sortDir={sortDir} />
+                Category <SortIcon column="tag" sortKey={sortKey} sortDir={sortDir} />
               </th>
               <th
                 className="border border-gray-300 dark:border-gray-600 px-3 py-2 cursor-pointer select-none text-right"
@@ -319,7 +319,7 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
               {anomalyIds.has(activeRecord?.id) && (
                 <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 rounded-xl">
                   <ExclamationTriangleIcon className="w-4 h-4 text-amber-500 flex-shrink-0" />
-                  <p className="text-xs text-amber-700 dark:text-amber-400">Unusually large for this tag</p>
+                  <p className="text-xs text-amber-700 dark:text-amber-400">Unusually large for this category</p>
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-3">

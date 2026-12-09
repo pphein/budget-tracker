@@ -33,7 +33,7 @@ const EnvelopeBudgetModal = ({ isOpen, onClose, expenseTags, monthKey, income, o
       <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0">
         <div>
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">Envelope Budgeting</h2>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Allocate {monthKey}'s income across tags</p>
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Allocate {monthKey}'s income across categories</p>
         </div>
         <button
           onClick={onClose}
@@ -60,7 +60,7 @@ const EnvelopeBudgetModal = ({ isOpen, onClose, expenseTags, monthKey, income, o
 
       <div className="flex-1 overflow-y-auto p-4">
         {expenseTags.length === 0 ? (
-          <p className="text-center text-sm text-gray-400 dark:text-gray-500 py-12">No expense tags found.</p>
+          <p className="text-center text-sm text-gray-400 dark:text-gray-500 py-12">No expense categories found.</p>
         ) : (
           <div className="space-y-2">
             {expenseTags.map((tag) => (

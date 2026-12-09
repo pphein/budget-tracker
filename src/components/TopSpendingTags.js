@@ -34,7 +34,7 @@ const TopSpendingTags = ({ transactions, allTags, filterYears, filterMonths }) =
   return (
     <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">
-        Top Spending Tags
+        Top Spending Categories
       </p>
       <div className="space-y-3">
         {items.map(({ tag, amount, pctOfTotal }, i) => {

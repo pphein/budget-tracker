@@ -21,7 +21,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
     const name = newTagName.trim();
     if (!name) return;
     if (allTags.some((t) => t.name.toLowerCase() === name.toLowerCase() && t.type === tabType)) {
-      setError('Tag already exists'); return;
+      setError('Category already exists'); return;
     }
     setError('');
     await onAdd({ name, type: tabType });
@@ -34,7 +34,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
     const name = editingName.trim();
     if (!name) return;
     if (allTags.some((t) => t.name.toLowerCase() === name.toLowerCase() && t.type === tabType && t.id !== tag.id)) {
-      setError('Tag name already exists'); return;
+      setError('Category name already exists'); return;
     }
     setError('');
     await onEdit(tag.id, { name });
@@ -47,12 +47,12 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
     <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-        <h2 className="text-lg font-bold text-gray-800 dark:text-white">Manage Tags</h2>
+        <h2 className="text-lg font-bold text-gray-800 dark:text-white">Manage Categories</h2>
         <div className="flex items-center gap-1">
           <button
             onClick={onSync}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-tint text-[var(--primary-600)] dark:text-[var(--primary-400)] text-xs font-medium hover:bg-[var(--primary-100)] dark:hover:bg-[var(--primary-800)]"
-            title="Sync default tags"
+            title="Sync default categories"
           >
             <ArrowPathIcon className="w-3.5 h-3.5" />
             Sync
@@ -65,7 +65,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
 
       {/* Income / Expense sub-tabs */}
       <div className="flex border-b border-gray-200 dark:border-gray-700">
-        {['income', 'expense'].map((type) => (
+        {['income', 'expense', 'transfer'].map((type) => (
           <button
             key={type}
             onClick={() => { setTabType(type); setError(''); setEditingId(null); }}
@@ -85,7 +85,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
       <div className="flex-1 overflow-y-auto p-4 space-y-2">
         {typeTags.length === 0 && (
           <p className="text-center text-gray-400 dark:text-gray-500 mt-10 text-sm">
-            No {tabType} tags yet. Add one below.
+            No {tabType} categories yet. Add one below.
           </p>
         )}
         {typeTags.map((tag) => {
@@ -135,7 +135,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
             value={newTagName}
             onChange={(e) => { setNewTagName(e.target.value); setError(''); }}
             onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
-            placeholder={`New ${tabType} tag`}
+            placeholder={`New ${tabType} category`}
             className="flex-1 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
           />
           <button

@@ -64,7 +64,7 @@ const TagSelect = ({ tags, value, onChange, placeholder }) => {
             {/* Tag grid */}
             <div className="flex-1 overflow-y-auto px-4 pb-6">
               {tags.length === 0 ? (
-                <p className="text-center text-gray-400 dark:text-gray-500 py-8 text-sm">No tags found</p>
+                <p className="text-center text-gray-400 dark:text-gray-500 py-8 text-sm">No categories found</p>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
                   {tags.map((t) => {

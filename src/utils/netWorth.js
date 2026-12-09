@@ -27,13 +27,18 @@ export const calcNetWorth = ({ accounts = [], transactions = [], assets = [], de
   const accountBalance = accounts
     .filter((a) => !a.archived)
     .reduce((sum, a) => {
-      const bal = transactions
-        .filter((t) => (t.accountId || 'cash') === a.id)
-        .reduce((s, t) => {
-          if (t.type === 'income')  return s + parseFloat(t.amount || 0);
-          if (t.type === 'expense') return s - parseFloat(t.amount || 0);
+      const bal = transactions.reduce((s, t) => {
+        const amt = parseFloat(t.amount || 0);
+        if (t.type === 'transfer') {
+          if ((t.accountId || 'cash') === a.id) s -= amt;
+          if (t.toAccountId === a.id)           s += amt;
           return s;
-        }, 0);
+        }
+        if ((t.accountId || 'cash') !== a.id) return s;
+        if (t.type === 'income')  return s + amt;
+        if (t.type === 'expense') return s - amt;
+        return s;
+      }, 0);
       return sum + bal;
     }, 0);
 

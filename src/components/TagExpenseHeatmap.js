@@ -56,13 +56,13 @@ const TagExpenseHeatmap = ({ transactions, filterYears }) => {
   return (
     <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">
-        Expense Heatmap by Tag
+        Expense Heatmap by Category
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr>
-              <th className="text-left pb-2 pr-2 text-gray-400 dark:text-gray-500 font-medium w-24">Tag</th>
+              <th className="text-left pb-2 pr-2 text-gray-400 dark:text-gray-500 font-medium w-24">Category</th>
               {months.map((mk) => (
                 <th key={mk} className="text-center pb-2 text-gray-400 dark:text-gray-500 font-medium min-w-[36px]">
                   {fmtLabel(mk)}

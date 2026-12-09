@@ -51,7 +51,7 @@ const TemplatesModal = ({ isOpen, onClose, templates, allTags, onAdd, onDelete }
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none" />
             <select value={tag} onChange={(e) => setTag(e.target.value)}
               className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none">
-              <option value="">Select tag…</option>
+              <option value="">Select category…</option>
               {typeTags.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
             </select>
             <input type="number" value={amount} onChange={(e) => setAmt(e.target.value)} placeholder="Amount (MMK)"

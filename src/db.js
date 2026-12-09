@@ -10,7 +10,7 @@ import { isEncryptionConfigured, encryptPayload, decryptPayload } from './utils/
 // Fields kept plaintext so the storage backend can still filter/sort on them
 // (see src/utils/dataKey.js for the key model). Everything else about a
 // transaction is sensitive and goes into the encrypted `enc` blob.
-const PLAINTEXT_FIELDS  = ['id', 'date', 'type', 'accountId', 'deletedAt', 'cleared'];
+const PLAINTEXT_FIELDS  = ['id', 'date', 'type', 'accountId', 'toAccountId', 'deletedAt', 'cleared'];
 const SENSITIVE_FIELDS  = ['amount', 'origAmount', 'notes', 'tag', 'attachment', 'currency', 'fxRate'];
 
 const splitForEncryption = (record) => {
@@ -41,15 +41,16 @@ const decryptTransaction = async (record) => {
   return { ...plain, ...sensitive };
 };
 
-const buildTransactionRecord = ({ type, tag, amount, date, notes, currency, origAmount, attachment, deletedAt, accountId, cleared, fxRate }) => {
+const buildTransactionRecord = ({ type, tag, amount, date, notes, currency, origAmount, attachment, deletedAt, accountId, toAccountId, cleared, fxRate }) => {
   const record = { type, tag, amount: parseFloat(amount), date, notes: notes || '' };
-  if (currency)           record.currency   = currency;
-  if (origAmount != null) record.origAmount = origAmount;
-  if (fxRate != null)     record.fxRate     = fxRate;
-  if (attachment)         record.attachment = attachment;
-  if (deletedAt)          record.deletedAt  = deletedAt;
-  if (accountId)          record.accountId  = accountId;
-  if (cleared)            record.cleared    = true;
+  if (currency)           record.currency    = currency;
+  if (origAmount != null) record.origAmount  = origAmount;
+  if (fxRate != null)     record.fxRate      = fxRate;
+  if (attachment)         record.attachment  = attachment;
+  if (deletedAt)          record.deletedAt   = deletedAt;
+  if (accountId)          record.accountId   = accountId;
+  if (toAccountId)        record.toAccountId = toAccountId;
+  if (cleared)            record.cleared     = true;
   return record;
 };
 

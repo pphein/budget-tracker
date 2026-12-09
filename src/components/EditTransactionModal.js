@@ -98,7 +98,7 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
         <div className="px-5 pt-4 pb-5 space-y-4">
           {/* Tag */}
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Tag</label>
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Category</label>
             <TagSelect tags={tags || []} value={tag} onChange={setTag} />
           </div>
 

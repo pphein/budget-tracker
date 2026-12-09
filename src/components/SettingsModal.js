@@ -492,7 +492,7 @@ const SettingsModal = ({
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
               <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Search Notes</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">Search bar to filter records by tag or note</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Search bar to filter records by category or note</p>
             </div>
             <Toggle enabled={featureSearchNotes} onToggle={onToggleFeatureSearchNotes} />
           </div>
@@ -500,8 +500,8 @@ const SettingsModal = ({
           {/* Tag filter */}
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
-              <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Tag Filter</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">Multi-select tag filter on income/expense list</p>
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Category Filter</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Multi-select category filter on income/expense list</p>
             </div>
             <Toggle enabled={featureTagFilter} onToggle={onToggleFeatureTagFilter} />
           </div>
@@ -550,7 +550,7 @@ const SettingsModal = ({
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
               <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{t('settings.quickAdd')}</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">Type e.g. "coffee 3000" to fill amount &amp; tag</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Type e.g. "coffee 3000" to fill amount &amp; category</p>
             </div>
             <Toggle enabled={featureQuickAdd} onToggle={onToggleFeatureQuickAdd} />
           </div>
@@ -568,7 +568,7 @@ const SettingsModal = ({
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
               <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Split Transaction</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">Divide one payment across multiple tags</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Divide one payment across multiple categories</p>
             </div>
             <Toggle enabled={featureSplit} onToggle={onToggleFeatureSplit} />
           </div>
@@ -588,7 +588,7 @@ const SettingsModal = ({
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
               <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Budget Limits</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">Set monthly spending caps per tag</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Set monthly spending caps per category</p>
             </div>
             <Toggle enabled={featureBudgetLimits} onToggle={onToggleFeatureBudgetLimits} />
           </div>
@@ -597,7 +597,7 @@ const SettingsModal = ({
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
               <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Envelope Budgeting</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">Zero-based: allocate income per tag, carries over monthly</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Zero-based: allocate income per category, carries over monthly</p>
             </div>
             <Toggle enabled={featureEnvelopes} onToggle={onToggleFeatureEnvelopes} />
           </div>
@@ -608,7 +608,7 @@ const SettingsModal = ({
           <div className="flex items-center justify-between py-2 mb-4 border-b border-gray-100 dark:border-gray-800">
             <div>
               <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Receipt Scanning (OCR)</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">Scan a photo to prefill amount/tag/date — the photo itself is processed on-device and never uploaded</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">Scan a photo to prefill amount/category/date — the photo itself is processed on-device and never uploaded</p>
             </div>
             <Toggle enabled={featureReceiptScan} onToggle={onToggleFeatureReceiptScan} />
           </div>

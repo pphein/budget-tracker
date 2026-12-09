@@ -127,7 +127,7 @@ const CSVImportModal = ({ isOpen, onClose, allTags, onImport }) => {
                 <div className="grid grid-cols-2 gap-2">
                   <ColSelect label="Amount *" value={colAmt}   onChange={setColAmt}   />
                   <ColSelect label="Date"      value={colDate}  onChange={setColDate}  />
-                  <ColSelect label="Tag"       value={colTag}   onChange={setColTag}   />
+                  <ColSelect label="Category"  value={colTag}   onChange={setColTag}   />
                   <ColSelect label="Notes"     value={colNotes} onChange={setColNotes} />
                   <ColSelect label="Type (income/expense)" value={colType} onChange={setColType} />
                 </div>
@@ -146,7 +146,7 @@ const CSVImportModal = ({ isOpen, onClose, allTags, onImport }) => {
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs text-gray-400">Default tag</label>
+                    <label className="text-xs text-gray-400">Default category</label>
                     <select value={defTag} onChange={(e) => setDefTag(e.target.value)}
                       className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none">
                       <option value="">Select…</option>

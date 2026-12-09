@@ -35,4 +35,9 @@ export const DEFAULT_TAGS = [
   { name: 'Pet Care',         type: 'expense', colorIndex: 8 },
   { name: 'Donations',        type: 'expense', colorIndex: 9 },
   { name: 'Snacks',           type: 'expense', colorIndex: 0 },
+  // Transfer
+  { name: 'Account Transfer',    type: 'transfer', colorIndex: 1 },
+  { name: 'Savings Deposit',     type: 'transfer', colorIndex: 2 },
+  { name: 'Credit Card Payment', type: 'transfer', colorIndex: 3 },
+  { name: 'Loan Repayment',      type: 'transfer', colorIndex: 4 },
 ];
