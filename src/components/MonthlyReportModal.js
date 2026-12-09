@@ -11,50 +11,6 @@ const pctChange = (cur, prev) => prev > 0 ? (((cur - prev) / prev) * 100).toFixe
 const DAY_NAMES    = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-// Read a CSS variable from :root as a hex/rgb string
-const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-const hexToRgb = (hex) => {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
-  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [59, 130, 246];
-};
-
-// Rasterize an on-screen recharts <svg> into a PNG data URL, so the PDF
-// (which can't embed live SVG/DOM) can show the same chart the report
-// displays on screen instead of omitting it. The SVG is rendered via a blob
-// URL, which is an isolated document with no access to the main page's
-// :root CSS variables — var(--primary-500) silently resolves to nothing
-// there (SVG's fill then defaults to black), so resolved values must be
-// substituted in literally before serializing.
-const svgToPngDataUrl = (svgEl, cssVarValues = {}, scale = 2) => new Promise((resolve, reject) => {
-  const rect = svgEl.getBoundingClientRect();
-  const width = Math.max(1, Math.round(rect.width));
-  const height = Math.max(1, Math.round(rect.height));
-  let svgString = new XMLSerializer().serializeToString(svgEl);
-  Object.entries(cssVarValues).forEach(([name, value]) => {
-    svgString = svgString.split(`var(${name})`).join(value);
-  });
-  if (!svgString.includes('xmlns=')) {
-    svgString = svgString.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-  }
-  const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-  const url = URL.createObjectURL(svgBlob);
-  const img = new Image();
-  img.onload = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = width * scale;
-    canvas.height = height * scale;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    URL.revokeObjectURL(url);
-    resolve({ dataUrl: canvas.toDataURL('image/png'), width, height });
-  };
-  img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not rasterize chart')); };
-  img.src = url;
-});
-
 const Section = ({ title }) => (
   <div className="flex items-center gap-2 mt-5 mb-3">
     <div className="w-1 h-4 rounded-full bg-[var(--primary-500)]" />
@@ -87,8 +43,7 @@ const StatCard = ({ label, value, sub, color }) => {
 const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filterMonths }) => {
   useEscapeToClose(isOpen, onClose);
   const [trendTag, setTrendTag] = useState('');
-  const barChartWrapRef = useRef(null);
-  const trendChartWrapRef = useRef(null);
+  const reportBodyRef = useRef(null);
 
   if (!isOpen) return null;
 
@@ -240,186 +195,87 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
     window.print();
   };
 
-  // ── Download PDF — a real file, not just the print dialog ─────────────────
-  // Builds the SAME sections the on-screen/print report shows — it used to
-  // only include 3 tables (Income/Expense/Net, tag breakdown, 12mo balance)
-  // and silently drop the Spending Habits stats, both charts, and the
-  // vs-previous-month context, so the downloaded file was a much thinner
-  // document than the report the user had just looked at.
+  // ── Download PDF — captures the live report DOM as an image and lays it
+  // into a multi-page PDF, instead of hand-rebuilding each section with
+  // jsPDF tables. That reconstruction kept drifting out of sync with what
+  // the on-screen/print report actually shows (sections silently missing,
+  // different fonts/layout) — capturing the real DOM means the PDF is
+  // always a pixel match for print preview, with zero duplicate logic to
+  // keep in sync. Trade-off: the resulting PDF is an image, so its text
+  // isn't selectable/copyable.
   const handleDownloadPdf = async () => {
-    const [{ default: jsPDF }, { applyPlugin }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
-    applyPlugin(jsPDF);
-    const primaryHex = cssVar('--primary-500') || '#3b82f6';
-    const primary = hexToRgb(primaryHex);
+    const node = reportBodyRef.current;
+    if (!node) return;
 
-    const doc = new jsPDF();
-    const pageWidth    = doc.internal.pageSize.getWidth();
-    const pageHeight   = doc.internal.pageSize.getHeight();
-    const marginX      = 14;
-    const contentWidth = pageWidth - marginX * 2;
-    const bottomLimit  = pageHeight - 14;
+    const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+      import('html2canvas'), import('jspdf'),
+    ]);
 
-    const headerHeight = multipleSelected ? 26 : 22;
-    doc.setFillColor(...primary);
-    doc.rect(0, 0, pageWidth, headerHeight, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(16);
-    doc.text(monthName, marginX, 13);
-    doc.setFontSize(9);
-    doc.text(`${txCount} transaction${txCount !== 1 ? 's' : ''}`, marginX, 19);
-    if (multipleSelected) {
-      doc.setFontSize(7.5);
-      doc.text(`Showing the latest of ${selectedCombos.length} selected months`, marginX, 23.5);
-    }
-    doc.setTextColor(30, 30, 30);
+    // Match print's light-mode-only rendering (dark backgrounds waste ink
+    // and read poorly on paper/PDF).
+    const root = document.documentElement;
+    const wasDark = root.classList.contains('dark');
+    if (wasDark) root.classList.remove('dark');
 
-    let y = headerHeight + 6;
+    // Hide the controls that are print:hidden (action buttons, tag-trend
+    // picker pills) — html2canvas renders the live DOM and doesn't know
+    // about @media print rules, so these must be hidden manually, the same
+    // way the print stylesheet hides them for window.print().
+    const hiddenEls = Array.from(node.querySelectorAll('.print\\:hidden'));
+    const prevDisplay = hiddenEls.map((el) => el.style.display);
+    hiddenEls.forEach((el) => { el.style.display = 'none'; });
 
-    const ensureSpace = (neededHeight) => {
-      if (y + neededHeight > bottomLimit) {
-        doc.addPage();
-        y = 14;
+    // The body is normally a scrollable viewport-height pane; expand it to
+    // its full natural height so html2canvas captures everything at once
+    // instead of just whatever was scrolled into view.
+    const prevStyle = {
+      overflow: node.style.overflow,
+      height: node.style.height,
+      maxHeight: node.style.maxHeight,
+    };
+    node.style.overflow = 'visible';
+    node.style.height = 'auto';
+    node.style.maxHeight = 'none';
+
+    try {
+      const canvas = await html2canvas(node, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        windowWidth: node.scrollWidth,
+        windowHeight: node.scrollHeight,
+      });
+
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const pdfWidth      = doc.internal.pageSize.getWidth();
+      const pdfHeight     = doc.internal.pageSize.getHeight();
+      const pxToMm        = pdfWidth / canvas.width;
+      const pageHeightPx  = pdfHeight / pxToMm;
+
+      let renderedPx = 0;
+      let firstPage = true;
+      while (renderedPx < canvas.height) {
+        const sliceHeightPx = Math.min(pageHeightPx, canvas.height - renderedPx);
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width  = canvas.width;
+        pageCanvas.height = sliceHeightPx;
+        pageCanvas.getContext('2d').drawImage(
+          canvas, 0, renderedPx, canvas.width, sliceHeightPx, 0, 0, canvas.width, sliceHeightPx
+        );
+        if (!firstPage) doc.addPage();
+        doc.addImage(pageCanvas.toDataURL('image/png'), 'PNG', 0, 0, pdfWidth, sliceHeightPx * pxToMm);
+        renderedPx += sliceHeightPx;
+        firstPage = false;
       }
-    };
 
-    const addSectionTitle = (title) => {
-      ensureSpace(10);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.setTextColor(...primary);
-      doc.text(title.toUpperCase(), marginX, y);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(30, 30, 30);
-      y += 5;
-    };
-
-    // Rasterizes the on-screen recharts <svg> so the PDF can show the same
-    // chart instead of omitting it (jsPDF can't embed live SVG/DOM).
-    const addChartImage = async (wrapRef, maxHeightMm) => {
-      const svg = wrapRef.current?.querySelector('svg');
-      if (!svg) return;
-      try {
-        const { dataUrl, width, height } = await svgToPngDataUrl(svg, { '--primary-500': primaryHex });
-        const ratio = height / width;
-        let imgW = contentWidth;
-        let imgH = imgW * ratio;
-        if (imgH > maxHeightMm) { imgH = maxHeightMm; imgW = imgH / ratio; }
-        ensureSpace(imgH + 4);
-        doc.addImage(dataUrl, 'PNG', marginX, y, imgW, imgH);
-        y += imgH + 6;
-      } catch {
-        // Couldn't rasterize the chart (e.g. no canvas support) — skip the
-        // image rather than failing the whole export.
-      }
-    };
-
-    // ── Spending Insights & Habits — only when this month has data; a fully
-    // zeroed-out table for an empty month is just noise. ───────────────────
-    if (thisMonth.length === 0) {
-      addSectionTitle('Spending Insights');
-      doc.setFontSize(9);
-      doc.text(`No transactions in ${monthName}.`, marginX, y);
-      y += 10;
-    } else {
-      addSectionTitle('Spending Insights');
-      doc.autoTable({
-        startY: y,
-        margin: { left: marginX, right: marginX },
-        head: [['Metric', 'Value', 'vs Prev Month']],
-        body: [
-          ['Income', fmt(income), incPct !== null ? `${parseFloat(incPct) >= 0 ? '+' : ''}${incPct}%` : '—'],
-          ['Expense', fmt(expense), expPct !== null ? `${parseFloat(expPct) >= 0 ? '+' : ''}${expPct}%` : '—'],
-          ['Net', `${net < 0 ? '-' : ''}${fmt(net)}`, '—'],
-          ['Savings Rate', savings !== null ? `${savings.toFixed(1)}%` : '—', '—'],
-        ],
-        theme: 'grid',
-        styles: { fontSize: 9 },
-        headStyles: { fillColor: primary },
-      });
-      y = doc.lastAutoTable.finalY + 8;
-
-      addSectionTitle('Spending Habits');
-      doc.autoTable({
-        startY: y,
-        margin: { left: marginX, right: marginX },
-        head: [['Metric', 'Value']],
-        body: [
-          ['Saving Streak', `${streak} month${streak !== 1 ? 's' : ''}`],
-          [isCurrentRealMonth ? 'Avg Daily (MTD)' : 'Avg Daily', `${fmtS(avgDailySpend)} MMK`],
-          ['Peak Spend Day', peakDay],
-          ['Top Expense Category', topExpTag],
-          ['Best Saving Month', bestSavingMonth],
-        ],
-        theme: 'grid',
-        styles: { fontSize: 9 },
-        headStyles: { fillColor: primary },
-      });
-      y = doc.lastAutoTable.finalY + 8;
+      doc.save(`report-${cy}-${String(cm).padStart(2, '0')}.pdf`);
+    } finally {
+      node.style.overflow  = prevStyle.overflow;
+      node.style.height    = prevStyle.height;
+      node.style.maxHeight = prevStyle.maxHeight;
+      hiddenEls.forEach((el, i) => { el.style.display = prevDisplay[i]; });
+      if (wasDark) root.classList.add('dark');
     }
-
-    // ── Expense Breakdown ───────────────────────────────────────────────────
-    if (topTags.length > 0) {
-      addSectionTitle('Expense Breakdown');
-      await addChartImage(barChartWrapRef, 60);
-      doc.autoTable({
-        startY: y,
-        margin: { left: marginX, right: marginX },
-        head: [['Category', 'Amount', '%']],
-        body: breakdownRows.map(([name, val]) => [
-          name, fmt(val), expense > 0 ? `${((val / expense) * 100).toFixed(1)}%` : '0%',
-        ]),
-        theme: 'grid',
-        styles: { fontSize: 9 },
-        headStyles: { fillColor: primary },
-      });
-      y = doc.lastAutoTable.finalY + 8;
-    }
-
-    // ── Tag Trend ───────────────────────────────────────────────────────────
-    if (expenseTags.length > 0) {
-      addSectionTitle(`Category Trend (12 months) — ${activeTrendTag}`);
-      await addChartImage(trendChartWrapRef, 55);
-      y += 4;
-    }
-
-    // ── Balance ─────────────────────────────────────────────────────────────
-    if (balanceRows.length > 0) {
-      addSectionTitle('Balance (12 months)');
-      doc.setFontSize(7.5);
-      doc.setTextColor(140, 140, 140);
-      let note = '"Cumulative" is a running total from the first month shown — not your actual account balance.';
-      if (skippedMonthCount > 0) note += ` ${skippedMonthCount} month${skippedMonthCount !== 1 ? 's' : ''} with no activity hidden.`;
-      const noteLines = doc.splitTextToSize(note, contentWidth);
-      ensureSpace(noteLines.length * 3.5 + 4);
-      doc.text(noteLines, marginX, y);
-      doc.setTextColor(30, 30, 30);
-      y += noteLines.length * 3.5 + 3;
-      let running = 0;
-      const totalIncome  = balanceRows.reduce((s, r) => s + r.income,  0);
-      const totalExpense = balanceRows.reduce((s, r) => s + r.expense, 0);
-      const totalNet      = balanceRows.reduce((s, r) => s + r.net,     0);
-      doc.autoTable({
-        startY: y,
-        margin: { left: marginX, right: marginX },
-        head: [['Month', 'Income', 'Expense', 'Net', 'Cumulative']],
-        body: balanceRows.map((row) => {
-          running += row.net;
-          return [row.label, fmt(row.income), fmt(row.expense), `${row.net < 0 ? '-' : ''}${fmt(row.net)}`, `${running < 0 ? '-' : ''}${fmt(running)}`];
-        }),
-        foot: [[
-          'Total',
-          fmt(totalIncome),
-          fmt(totalExpense),
-          { content: `${totalNet < 0 ? '-' : ''}${fmt(totalNet)}`, colSpan: 2 },
-        ]],
-        theme: 'grid',
-        styles: { fontSize: 9 },
-        headStyles: { fillColor: primary },
-        footStyles: { fillColor: [239, 246, 255], textColor: primary, fontStyle: 'bold' },
-      });
-    }
-
-    doc.save(`report-${cy}-${String(cm).padStart(2, '0')}.pdf`);
   };
 
   return (
@@ -460,7 +316,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 print:overflow-visible print:h-auto">
+      <div ref={reportBodyRef} className="flex-1 overflow-y-auto px-4 py-4 print:overflow-visible print:h-auto">
 
         {/* ── Spending Insights & Habits — only when this month has data;
             otherwise these previously still rendered a full grid of zeroed
@@ -504,7 +360,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
         {topTags.length > 0 && (
           <>
             <Section title="Expense Breakdown" />
-            <div ref={barChartWrapRef} className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 mb-2">
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 mb-2">
               <ResponsiveContainer width="100%" height={Math.max(100, breakdownRows.length * 28)}>
                 <BarChart data={breakdownRows.map(([name, val]) => ({ name, val }))} layout="vertical"
                   margin={{ top: 0, right: 10, left: 0, bottom: 0 }}>
@@ -564,7 +420,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
                 >{t}</button>
               ))}
             </div>
-            <div ref={trendChartWrapRef} className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 mb-1">
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 mb-1">
               <ResponsiveContainer width="100%" height={130}>
                 <LineChart data={trendData} margin={{ top: 4, right: 10, left: 0, bottom: 0 }}>
                   <XAxis dataKey="month" tick={{ fontSize: 9 }} />
