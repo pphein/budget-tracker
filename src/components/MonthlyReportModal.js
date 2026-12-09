@@ -259,15 +259,21 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
     const contentWidth = pageWidth - marginX * 2;
     const bottomLimit  = pageHeight - 14;
 
+    const headerHeight = multipleSelected ? 26 : 22;
     doc.setFillColor(...primary);
-    doc.rect(0, 0, pageWidth, 22, 'F');
+    doc.rect(0, 0, pageWidth, headerHeight, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(16);
     doc.text(monthName, marginX, 13);
     doc.setFontSize(9);
     doc.text(`${txCount} transaction${txCount !== 1 ? 's' : ''}`, marginX, 19);
+    if (multipleSelected) {
+      doc.setFontSize(7.5);
+      doc.text(`Showing the latest of ${selectedCombos.length} selected months`, marginX, 23.5);
+    }
+    doc.setTextColor(30, 30, 30);
 
-    let y = 28;
+    let y = headerHeight + 6;
 
     const ensureSpace = (neededHeight) => {
       if (y + neededHeight > bottomLimit) {
@@ -389,6 +395,9 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
       doc.setTextColor(30, 30, 30);
       y += noteLines.length * 3.5 + 3;
       let running = 0;
+      const totalIncome  = balanceRows.reduce((s, r) => s + r.income,  0);
+      const totalExpense = balanceRows.reduce((s, r) => s + r.expense, 0);
+      const totalNet      = balanceRows.reduce((s, r) => s + r.net,     0);
       doc.autoTable({
         startY: y,
         margin: { left: marginX, right: marginX },
@@ -397,9 +406,16 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
           running += row.net;
           return [row.label, fmt(row.income), fmt(row.expense), `${row.net < 0 ? '-' : ''}${fmt(row.net)}`, `${running < 0 ? '-' : ''}${fmt(running)}`];
         }),
+        foot: [[
+          'Total',
+          fmt(totalIncome),
+          fmt(totalExpense),
+          { content: `${totalNet < 0 ? '-' : ''}${fmt(totalNet)}`, colSpan: 2 },
+        ]],
         theme: 'grid',
         styles: { fontSize: 9 },
         headStyles: { fillColor: primary },
+        footStyles: { fillColor: [239, 246, 255], textColor: primary, fontStyle: 'bold' },
       });
     }
 
