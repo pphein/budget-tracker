@@ -1,11 +1,29 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { BackspaceIcon } from '@heroicons/react/24/outline';
-import { PIN_LENGTH } from '../utils/pin';
+import { PIN_LENGTH, getKeypadLayout } from '../utils/pin';
 
-// Layout: 1-9, blank, 0, backspace
-const KEYS = ['1','2','3','4','5','6','7','8','9','','0','del'];
+// Default layout: 1-9, blank, 0, backspace
+const ORDERED_DIGITS = ['1','2','3','4','5','6','7','8','9','0'];
 
-const PinPad = ({ digits, onKey, shake, error, title, subtitle, disabled }) => (
+const shuffle = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+const PinPad = ({ digits, onKey, shake, error, title, subtitle, disabled }) => {
+  // Shuffle once per mount (each time the PIN screen/modal opens), not per
+  // render — reshuffling on every keystroke would make the pad unusable.
+  // Blank and backspace stay in their fixed corner slots either way.
+  const KEYS = useMemo(() => {
+    const order = getKeypadLayout() === 'randomized' ? shuffle(ORDERED_DIGITS) : ORDERED_DIGITS;
+    return [...order.slice(0, 9), '', order[9], 'del'];
+  }, []);
+
+  return (
   <div className={`flex flex-col items-center ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
     {/* Title */}
     <p className="text-gray-300 text-sm font-medium mb-6">{title}</p>
@@ -53,6 +71,7 @@ const PinPad = ({ digits, onKey, shake, error, title, subtitle, disabled }) => (
       <p className="mt-6 text-xs text-gray-600">{subtitle}</p>
     )}
   </div>
-);
+  );
+};
 
 export default PinPad;

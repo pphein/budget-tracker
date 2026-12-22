@@ -9,6 +9,7 @@ const VERSION_KEY     = 'pinHashVersion'; // '2' = PBKDF2 (current); absent = le
 const ENABLED_KEY     = 'pinEnabled';
 const TIMEOUT_KEY     = 'lockTimeout';   // minutes; 0 = never
 const LAST_ACTIVE_KEY = 'lastActive';
+const KEYPAD_LAYOUT_KEY = 'keypadLayout'; // 'default' | 'randomized'
 const FAIL_COUNT_KEY    = 'pinFailCount';
 const LOCKOUT_UNTIL_KEY = 'pinLockoutUntil';
 
@@ -113,6 +114,11 @@ export const disablePin = () => {
 // ─── Auto-lock ────────────────────────────────────────────────────────────────
 export const getLockTimeout  = () => parseInt(localStorage.getItem(TIMEOUT_KEY) ?? '5');
 export const setLockTimeout  = (mins) => localStorage.setItem(TIMEOUT_KEY, String(mins));
+
+// 'randomized' shuffles the PIN pad's digit positions on each mount, to
+// resist shoulder-surfing; 'default' keeps the standard 1-9/0 layout.
+export const getKeypadLayout = () => localStorage.getItem(KEYPAD_LAYOUT_KEY) || 'default';
+export const setKeypadLayout = (layout) => localStorage.setItem(KEYPAD_LAYOUT_KEY, layout);
 export const recordActivity  = () => localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
 
 export const shouldLockNow = () => {

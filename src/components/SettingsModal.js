@@ -17,7 +17,7 @@ import {
 import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import { COLOR_THEMES } from '../utils/colorTheme';
 import { getGoldApiKey, saveGoldApiKey, fetchWorldGoldPrice } from '../utils/goldPrice';
-import { isPinEnabled, getLockTimeout, setLockTimeout, disablePin } from '../utils/pin';
+import { isPinEnabled, getLockTimeout, setLockTimeout, disablePin, getKeypadLayout, setKeypadLayout } from '../utils/pin';
 import { disableEncryptionAndDecryptAll } from '../utils/dataKey';
 import { isWebAuthnSupported, isBiometricEnabled, registerBiometric, disableBiometric } from '../utils/webauthn';
 import { useLanguage, LANGUAGES } from '../i18n/LanguageContext';
@@ -30,6 +30,11 @@ const LOCK_OPTIONS = [
   { label: '5 min',  value: 5  },
   { label: '15 min', value: 15 },
   { label: 'Never',  value: 0  },
+];
+
+const KEYPAD_LAYOUT_OPTIONS = [
+  { label: 'Default',    value: 'default'    },
+  { label: 'Randomized', value: 'randomized' },
 ];
 
 const Toggle = ({ enabled, onToggle }) => (
@@ -106,6 +111,7 @@ const SettingsModal = ({
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [biometricError, setBiometricError]     = useState('');
   const [lockTimeout,  setLockTimeoutV] = useState(5);
+  const [keypadLayout, setKeypadLayoutV] = useState('default');
   const [storageType,  setStorageTypeV] = useState(() => getStorageType());
   const [worldInput, setWorldInput]     = useState('');
   const [myanmarInput, setMyanmarInput] = useState('');
@@ -127,6 +133,7 @@ const SettingsModal = ({
       setBiometricEnabled(isBiometricEnabled());
       setBiometricError('');
       setLockTimeoutV(getLockTimeout());
+      setKeypadLayoutV(getKeypadLayout());
       setStorageTypeV(getStorageType());
     }
   }, [isOpen, goldPrices]);
@@ -170,6 +177,11 @@ const SettingsModal = ({
   const handleLockTimeout = (val) => {
     setLockTimeoutV(val);
     setLockTimeout(val);
+  };
+
+  const handleKeypadLayoutChange = (val) => {
+    setKeypadLayoutV(val);
+    setKeypadLayout(val);
   };
 
   const handleStorageChange = (val) => {
@@ -741,7 +753,7 @@ const SettingsModal = ({
               )}
 
               {/* Auto-lock timeout */}
-              <div>
+              <div className="mb-3">
                 <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">{t('settings.autoLockAfter')}</p>
                 <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
                   {LOCK_OPTIONS.map(({ label, value }) => (
@@ -758,6 +770,31 @@ const SettingsModal = ({
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Keypad layout */}
+              <div>
+                <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">{t('settings.keypadLayout')}</p>
+                <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+                  {KEYPAD_LAYOUT_OPTIONS.map(({ label, value }) => (
+                    <button
+                      key={value}
+                      onClick={() => handleKeypadLayoutChange(value)}
+                      className={`flex-1 py-2 text-xs font-medium transition-colors ${
+                        keypadLayout === value
+                          ? 'bg-[var(--primary-500)] text-white'
+                          : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">
+                  {keypadLayout === 'randomized'
+                    ? t('settings.keypadLayoutRandomizedHint')
+                    : t('settings.keypadLayoutDefaultHint')}
+                </p>
               </div>
             </>
           )}
