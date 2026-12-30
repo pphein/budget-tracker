@@ -1,0 +1,46 @@
+import '../models/tag.dart';
+import '../models/transaction_type.dart';
+
+final List<Tag> defaultTags = [
+  // Income
+  const Tag(name: 'Salary', type: TransactionType.income, colorIndex: 1),
+  const Tag(name: 'Overtime Pay', type: TransactionType.income, colorIndex: 2),
+  const Tag(name: 'Passive Income', type: TransactionType.income, colorIndex: 3),
+  // Expense
+  const Tag(name: 'Taxi Fee', type: TransactionType.expense, colorIndex: 0),
+  const Tag(name: 'Food & Dining', type: TransactionType.expense, colorIndex: 1),
+  const Tag(name: 'Groceries', type: TransactionType.expense, colorIndex: 2),
+  const Tag(name: 'Transportation', type: TransactionType.expense, colorIndex: 3),
+  const Tag(name: 'Fuel', type: TransactionType.expense, colorIndex: 4),
+  const Tag(name: 'Rent', type: TransactionType.expense, colorIndex: 5),
+  const Tag(name: 'Utilities', type: TransactionType.expense, colorIndex: 6),
+  const Tag(name: 'Electricity', type: TransactionType.expense, colorIndex: 7),
+  const Tag(name: 'Water Bill', type: TransactionType.expense, colorIndex: 8),
+  const Tag(name: 'Internet', type: TransactionType.expense, colorIndex: 9),
+  const Tag(name: 'Phone Bill', type: TransactionType.expense, colorIndex: 0),
+  const Tag(name: 'Healthcare', type: TransactionType.expense, colorIndex: 1),
+  const Tag(name: 'Medicine', type: TransactionType.expense, colorIndex: 2),
+  const Tag(name: 'Insurance', type: TransactionType.expense, colorIndex: 3),
+  const Tag(name: 'Education', type: TransactionType.expense, colorIndex: 4),
+  const Tag(name: 'Entertainment', type: TransactionType.expense, colorIndex: 5),
+  const Tag(name: 'Shopping', type: TransactionType.expense, colorIndex: 6),
+  const Tag(name: 'Clothing', type: TransactionType.expense, colorIndex: 7),
+  const Tag(name: 'Personal Care', type: TransactionType.expense, colorIndex: 8),
+  const Tag(name: 'Gym', type: TransactionType.expense, colorIndex: 9),
+  const Tag(name: 'Travel', type: TransactionType.expense, colorIndex: 0),
+  const Tag(name: 'Hotel', type: TransactionType.expense, colorIndex: 1),
+  const Tag(name: 'Dining Out', type: TransactionType.expense, colorIndex: 2),
+  const Tag(name: 'Coffee', type: TransactionType.expense, colorIndex: 3),
+  const Tag(name: 'Subscriptions', type: TransactionType.expense, colorIndex: 4),
+  const Tag(name: 'Home Maintenance', type: TransactionType.expense, colorIndex: 5),
+  const Tag(name: 'Repairs', type: TransactionType.expense, colorIndex: 6),
+  const Tag(name: 'Childcare', type: TransactionType.expense, colorIndex: 7),
+  const Tag(name: 'Pet Care', type: TransactionType.expense, colorIndex: 8),
+  const Tag(name: 'Donations', type: TransactionType.expense, colorIndex: 9),
+  const Tag(name: 'Snacks', type: TransactionType.expense, colorIndex: 0),
+  // Transfer
+  const Tag(name: 'Account Transfer', type: TransactionType.transfer, colorIndex: 1),
+  const Tag(name: 'Savings Deposit', type: TransactionType.transfer, colorIndex: 2),
+  const Tag(name: 'Credit Card Payment', type: TransactionType.transfer, colorIndex: 3),
+  const Tag(name: 'Loan Repayment', type: TransactionType.transfer, colorIndex: 4),
+];
