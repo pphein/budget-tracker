@@ -2,6 +2,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import { ChevronUpIcon, ChevronDownIcon, BanknotesIcon, PencilIcon, TrashIcon, XMarkIcon, ExclamationTriangleIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { getTagColorClasses } from '../utils/tagColors';
 import { buildTxnsQrPayload, QR_MAX_BYTES } from '../utils/qrShare';
+import { downloadCsv } from '../utils/csvExport';
 
 const SortIcon = ({ column, sortKey, sortDir }) => {
   if (sortKey !== column) return <ChevronUpIcon className="w-3 h-3 inline ml-1 opacity-30" />;
@@ -89,30 +90,12 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
     return ids;
   }, [sorted]);
 
-  // Prefix formula characters to prevent spreadsheet injection
-  const sanitizeCell = (v) => {
-    if (typeof v !== 'string') return v;
-    return /^[=+\-@|]/.test(v) ? `'${v}` : v;
-  };
-
-  const exportToExcel = async () => {
-    const [XLSX, { saveAs }] = await Promise.all([import('xlsx'), import('file-saver')]);
-    const worksheet = XLSX.utils.json_to_sheet(
-      sorted.map((r) => ({
-        Category: sanitizeCell(r.tag),
-        Amount: r.amount,
-        Date:   r.date,
-        Note:   sanitizeCell(r.notes || ''),
-      }))
+  const exportToCsv = () =>
+    downloadCsv(
+      ['Category', 'Amount', 'Date', 'Note'],
+      sorted.map((r) => [r.tag, r.amount, r.date, r.notes || '']),
+      `${type}_records_${new Date().toISOString().slice(0, 10)}.csv`
     );
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Records');
-    const buf = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    saveAs(
-      new Blob([buf], { type: 'application/octet-stream' }),
-      `${type}_records_${new Date().toISOString().slice(0, 10)}.xlsx`
-    );
-  };
 
   if (sorted.length === 0) {
     return (
@@ -256,7 +239,7 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
               <td className="hidden sm:table-cell border border-gray-300 dark:border-gray-600 px-3 py-2 text-center">
                 <div className="flex gap-1 justify-center">
                   <button
-                    onClick={exportToExcel}
+                    onClick={exportToCsv}
                     className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-sm text-xs font-medium"
                   >
                     Export
@@ -276,7 +259,7 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
         {/* Export/Select buttons — mobile only */}
         <div className="sm:hidden mt-3 flex justify-end gap-2">
           <button
-            onClick={exportToExcel}
+            onClick={exportToCsv}
             className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-medium"
           >
             Export

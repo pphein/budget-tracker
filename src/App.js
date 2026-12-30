@@ -82,6 +82,7 @@ import TrashModal from './components/TrashModal';
 import { getTemplates, addTemplate, deleteTemplate } from './utils/templates';
 import { getGoals, addGoal, deleteGoal } from './utils/goals';
 import { getReminders, addReminder, dismissReminder, deleteReminder } from './utils/reminders';
+import { downloadCsv } from './utils/csvExport';
 import BudgetProgress from './components/BudgetProgress';
 import BudgetLimitsModal from './components/BudgetLimitsModal';
 import RecurringModal from './components/RecurringModal';
@@ -505,21 +506,11 @@ const App = () => {
   const showToast = (message, type = 'success') => setToast({ message, type });
 
   const exportBalance = async () => {
-    const [XLSX, { saveAs }] = await Promise.all([import('xlsx'), import('file-saver')]);
-    const rows = balanceData.map((row) => ({
-      Date:    row.date,
-      Income:  row.income,
-      Expense: row.expense,
-      Net:     row.income - row.expense,
-    }));
-    rows.push({ Date: 'Total', Income: balanceTotals.income, Expense: balanceTotals.expense, Net: balanceTotals.income - balanceTotals.expense });
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Balance');
-    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const rows = balanceData.map((row) => [row.date, row.income, row.expense, row.income - row.expense]);
+    rows.push(['Total', balanceTotals.income, balanceTotals.expense, balanceTotals.income - balanceTotals.expense]);
     const ySuffix = filterYears.length === 0 ? 'all' : filterYears.join('-');
     const mSuffix = filterMonths.length === 0 ? 'all' : filterMonths.map((m) => String(m).padStart(2,'0')).join('-');
-    saveAs(new Blob([buf], { type: 'application/octet-stream' }), `balance-${ySuffix}-${mSuffix}.xlsx`);
+    await downloadCsv(['Date', 'Income', 'Expense', 'Net'], rows, `balance-${ySuffix}-${mSuffix}.csv`);
   };
 
   const showInfo = (message) => { setInfoMessage(message); setIsInfoOpen(true); };

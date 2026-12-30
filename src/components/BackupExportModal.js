@@ -63,7 +63,8 @@ const BackupExportModal = ({ isOpen, onClose, onExported }) => {
   };
 
   const handleDownload = async () => {
-    const { saveAs } = await import('file-saver');
+    // CommonJS module: webpack only exposes the function as `default` here.
+    const { default: saveAs } = await import('file-saver');
     saveAs(file.blob, file.filename);
     onExported?.();
   };
