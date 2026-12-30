@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>မြန်မာရွှေဈေး တွက်ချက်စက် (စနစ်သစ် / စနစ်ဟောင်း)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Myanmar & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans Myanmar', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #b45309 0%, #d97706 50%, #f59e0b 100%);
+        }
+        .gold-card-bg {
+            background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+        }
+        .old-gold-card-bg {
+            background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        /* Custom number input arrows removal */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Header -->
+    <header class="gold-gradient text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-5 sm:py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2.5 rounded-xl backdrop-blur-sm border border-white/30">
+                    <i data-lucide="coins" class="w-7 h-7 text-amber-100"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">မြန်မာရွှေဈေး တွက်ချက်စက်</h1>
+                    <p class="text-xs sm:text-sm text-amber-100 mt-0.5">စနစ်သစ် (၁၆.၃၂၉၃၂၅ g) နှင့် စနစ်ဟောင်း (၁၆.၆၀၆ g) ယှဉ်တွဲတွက်ချက်မှု</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                <button onclick="fetchLiveGoldPrice()" id="refreshApiBtn" class="flex items-center gap-1.5 bg-white text-amber-900 hover:bg-amber-50 active:bg-amber-100 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm">
+                    <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+                    <span>တိုက်ရိုက်ဈေးနှုန်း ပြန်ယူမည်</span>
+                </button>
+                <button onclick="resetDefaults()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition border border-white/20">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>မူလတန်ဖိုး ပြန်ထားရန်</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex-grow">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Column: Inputs (7 cols on lg) -->
+            <div class="lg:col-span-7 space-y-5">
+                
+                <!-- Card 1: Market Rates Input -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-5 h-5 text-amber-600"></i>
+                            <span>ဈေးကွက် အခြေခံနှုန်းထားများ ထည့်သွင်းရန်</span>
+                        </h2>
+                        <span id="apiStatusBadge" class="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                            <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span id="apiStatusText">ဈေးနှုန်း ရယူနေပါသည်...</span>
+                        </span>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- World Gold Spot Price -->
+                        <div>
+                            <div class="flex flex-wrap justify-between items-baseline gap-1 mb-1.5">
+                                <label for="worldGoldInput" class="text-sm font-semibold text-slate-700">
+                                    ကမ္ဘာ့ရွှေဈေး (World Gold Spot Price)
+                                </label>
+                                <span id="lastUpdatedText" class="text-xs text-slate-500">USD / 1 Troy Oz (31.1035g)</span>
+                            </div>
+                            <div class="flex items-stretch gap-2">
+                                <div class="relative flex items-center flex-grow">
+                                    <span class="absolute left-3.5 text-slate-400 font-semibold">$</span>
+                                    <input type="number" id="worldGoldInput" value="3685" step="0.01" min="0"
+                                        class="w-full pl-8 pr-16 py-3 bg-slate-50 border border-slate-300 rounded-xl text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition">
+                                    <span class="absolute right-3.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded">USD/oz</span>
+                                </div>
+                                <button type="button" onclick="fetchLiveGoldPrice()" id="inlineRefreshBtn" title="ကမ္ဘာ့ရွှေဈေး အသစ်ပြန်ယူရန် (Refresh)"
+                                    class="shrink-0 flex items-center justify-center gap-1.5 px-3.5 sm:px-4 bg-amber-600 hover:bg-amber-700 active:bg-amber-800 disabled:opacity-60 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition">
+                                    <i data-lucide="refresh-cw" id="inlineRefreshIcon" class="w-4 h-4"></i>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+                            <div id="apiErrorBanner" class="hidden mt-2 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                                <span id="apiErrorMsg">အွန်လိုင်းမှ ဈေးနှုန်းရယူမရပါသဖြင့် ကိုယ်တိုင်ရိုက်ထည့်နိုင်ပါသည်။</span>
+                                <button type="button" onclick="fetchLiveGoldPrice()" class="underline font-semibold shrink-0">ထပ်စမ်းမည်</button>
+                            </div>
+                            <!-- Quick Adjust Buttons -->
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <button type="button" onclick="adjustValue('worldGoldInput', -50)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">-50</button>
+                                <button type="button" onclick="adjustValue('worldGoldInput', -10)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">-10</button>
+                                <button type="button" onclick="adjustValue('worldGoldInput', -1)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">-1</button>
+                                <button type="button" onclick="adjustValue('worldGoldInput', 1)" class="px-2.5 py-1 text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg transition">+1</button>
+                                <button type="button" onclick="adjustValue('worldGoldInput', 10)" class="px-2.5 py-1 text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg transition">+10</button>
+                                <button type="button" onclick="adjustValue('worldGoldInput', 50)" class="px-2.5 py-1 text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg transition">+50</button>
+                            </div>
+                        </div>
+
+                        <!-- Domestic USD Exchange Rate -->
+                        <div>
+                            <div class="flex justify-between items-baseline mb-1.5">
+                                <label for="usdRateInput" class="text-sm font-semibold text-slate-700">
+                                    ပြည်တွင်း ပြင်ပဒေါ်လာ ပေါက်ဈေး (USD Rate)
+                                </label>
+                                <span class="text-xs text-slate-500">၁ ဒေါ်လာ လဲလှယ်နှုန်း (ကျပ်)</span>
+                            </div>
+                            <div class="relative flex items-center">
+                                <input type="number" id="usdRateInput" value="4500" step="10" min="0"
+                                    class="w-full pl-4 pr-16 py-3 bg-slate-50 border border-slate-300 rounded-xl text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition">
+                                <span class="absolute right-3.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded">ကျပ် (MMK)</span>
+                            </div>
+                        <!-- Optional: Actual Local Market Price for Gap & Buy/Wait Guidance -->
+                        <div class="pt-3 border-t border-slate-100">
+                            <div class="flex flex-wrap justify-between items-baseline gap-2 mb-1.5">
+                                <label for="localMarketInput" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                                    <span>ပြင်ပ မြန်မာရွှေဆိုင်ပေါက်ဈေး</span>
+                                    <span class="text-xs font-normal text-slate-400">(၁ ကျပ်သား - ကျပ်)</span>
+                                </label>
+                                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px]">
+                                    <button type="button" id="btnLocalRefNew" onclick="setLocalPriceReference('new')" class="px-2 py-0.5 font-bold rounded-md bg-amber-600 text-white transition">
+                                        စနစ်သစ် (၁၆ ပဲ)
+                                    </button>
+                                    <button type="button" id="btnLocalRefOld" onclick="setLocalPriceReference('old')" class="px-2 py-0.5 font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+                                        စနစ်ဟောင်း (၁၆ ပဲ)
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="relative flex items-center">
+                                <input type="number" id="localMarketInput" placeholder="ဥပမာ - 9200000" step="10000" min="0"
+                                    class="w-full pl-4 pr-16 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition">
+                                <span class="absolute right-3.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded">ကျပ်</span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 mt-1.5 text-[11px] text-slate-500">
+                                <span>ပေါက်ဈေးထည့်သွင်းလျှင် Premium (%)၊ သွယ်ဝိုက်ဒေါ်လာနှုန်းနှင့် ဝယ်သင့်/မဝယ်သင့် ညွှန်ပြချက်များ တွက်ပေးမည်။</span>
+                                <button type="button" onclick="clearLocalMarketPrice()" class="text-amber-700 hover:text-amber-900 font-semibold underline">ရှင်းလင်းရန်</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Custom Weight Calculator (Kyat, Pae, Yway) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="scale" class="w-5 h-5 text-amber-600"></i>
+                            <span>အလေးချိန်အလိုက် တန်ဖိုးတွက်ချက်ရန်</span>
+                        </h2>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- System Weight Standard Toggle -->
+                            <div class="inline-flex rounded-lg bg-slate-100 p-1">
+                                <button type="button" id="btnWeightNew" onclick="setWeightSystem('new')" class="px-2.5 py-1 text-xs font-bold rounded-md bg-amber-600 text-white shadow-sm transition">
+                                    စနစ်သစ်ချိန်
+                                </button>
+                                <button type="button" id="btnWeightOld" onclick="setWeightSystem('old')" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+                                    စနစ်ဟောင်းချိန်
+                                </button>
+                            </div>
+                            <!-- Purity Toggle -->
+                            <div class="inline-flex rounded-lg bg-slate-100 p-1">
+                                <button type="button" id="btn16Pae" onclick="setPurity(16)" class="px-2.5 py-1 text-xs font-bold rounded-md bg-white text-amber-700 shadow-sm transition">
+                                    ၁၆ ပဲရည်
+                                </button>
+                                <button type="button" id="btn15Pae" onclick="setPurity(15)" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+                                    ၁၅ ပဲရည်
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weight Inputs Grid -->
+                    <div class="grid grid-cols-3 gap-3 mb-4">
+                        <div>
+                            <label for="kyatInput" class="block text-xs font-semibold text-slate-600 mb-1">ကျပ် (Kyat)</label>
+                            <input type="number" id="kyatInput" value="1" min="0" step="1"
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-center text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label for="paeInput" class="block text-xs font-semibold text-slate-600 mb-1">ပဲ (၁၆ ပဲ = ၁ ကျပ်)</label>
+                            <input type="number" id="paeInput" value="0" min="0" max="15.99" step="1"
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-center text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label for="ywayInput" id="ywayInputLabel" class="block text-xs font-semibold text-slate-600 mb-1">ရွေး (၇.၅ ရွေး = ၁ ပဲ)</label>
+                            <input type="number" id="ywayInput" value="0" min="0" max="7.49" step="0.1"
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-center text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+
+                    <!-- Quick Weight Presets -->
+                    <div class="flex flex-wrap items-center gap-1.5 mb-4">
+                        <span class="text-xs text-slate-500 mr-1">အမြန်ရွေးရန်-</span>
+                        <button type="button" onclick="setWeight(1, 0, 0)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition">၁ ကျပ်သား</button>
+                        <button type="button" onclick="setWeight(0, 8, 0)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition">၅ မူး (၈ ပဲ)</button>
+                        <button type="button" onclick="setWeight(0, 4, 0)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition">၁ မတ် (၄ ပဲ)</button>
+                        <button type="button" onclick="setWeight(0, 2, 0)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition">၁ မူး (၂ ပဲ)</button>
+                        <button type="button" onclick="setWeight(0, 1, 0)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-700 rounded-lg transition">၁ ပဲသား</button>
+                    </div>
+
+                    <!-- Custom Weight Result Box -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs text-slate-500">စုစုပေါင်း အလေးချိန် (<span id="selectedSystemLabel" class="font-semibold text-amber-700">စနစ်သစ်</span> • <span id="selectedPurityLabel">၁၆ ပဲရည်</span>)</div>
+                            <div class="text-sm font-bold text-slate-800 mt-0.5">
+                                <span id="totalGramsDisplay">16.329</span> ဂရမ် 
+                                <span class="text-xs font-normal text-slate-500">(<span id="totalYwayDisplay">120</span> ရွေး)</span>
+                            </div>
+                        </div>
+                        <div class="sm:text-right">
+                            <div class="text-xs text-slate-500">ကျသင့်ငွေ (အရင်းဈေး)</div>
+                            <div class="text-xl sm:text-2xl font-bold text-amber-700">
+                                <span id="customWeightPriceDisplay">8,705,812</span> <span class="text-sm font-semibold">ကျပ်</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Side-by-Side Results & Breakdown (5 cols on lg) -->
+            <div class="lg:col-span-5 space-y-5">
+                
+                <!-- Side-by-Side Comparison Container -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800">၁ ကျပ်သား ဈေးနှုန်း နှိုင်းယှဉ်ချက်</h2>
+                            <p class="text-xs text-slate-500">စနစ်သစ်နှင့် စနစ်ဟောင်း အရင်းဈေး (Parity)</p>
+                        </div>
+                        <button type="button" onclick="copyResult()" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span id="copyBtnText">ကူးယူရန်</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- New System Card (16.329325g) -->
+                        <div class="gold-card-bg rounded-xl p-4 border border-amber-300/80 shadow-xs flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <span class="text-xs font-bold text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded">စနစ်သစ်</span>
+                                    <span class="text-[11px] font-semibold text-amber-800">16.329325g</span>
+                                </div>
+                                <div class="text-[11px] text-amber-900/80 mt-2">၁၆ ပဲရည် (အခေါက်ရွှေ)</div>
+                                <div class="text-xl sm:text-2xl font-extrabold text-amber-950 mt-0.5 leading-tight">
+                                    <span id="main16PaePrice">8,705,812</span>
+                                    <span class="text-xs font-semibold text-amber-900">ကျပ်</span>
+                                </div>
+                                <div class="text-[11px] text-amber-800 mt-1">
+                                    ဒေါ်လာတန်ဖိုး: <strong>$<span id="oneKyatUsdDisplay">1,934.63</span></strong>
+                                </div>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-amber-300/70 flex items-baseline justify-between gap-1">
+                                <span class="text-[11px] font-semibold text-amber-900">၁၅ ပဲရည်:</span>
+                                <span class="text-sm font-bold text-amber-950">
+                                    <span id="main15PaePrice">8,161,699</span> <span class="text-[11px] font-normal">ကျပ်</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Old System Card (16.606g) -->
+                        <div class="old-gold-card-bg rounded-xl p-4 border border-slate-300/80 shadow-xs flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-1 mb-1">
+                                    <span class="text-xs font-bold text-slate-700 bg-slate-200 px-2 py-0.5 rounded">စနစ်ဟောင်း</span>
+                                    <span class="text-[11px] font-semibold text-slate-600">16.606g</span>
+                                </div>
+                                <div class="text-[11px] text-slate-600 mt-2">၁၆ ပဲရည် (အခေါက်ရွှေ)</div>
+                                <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5 leading-tight">
+                                    <span id="old16PaePrice">8,853,332</span>
+                                    <span class="text-xs font-semibold text-slate-700">ကျပ်</span>
+                                </div>
+                                <div class="text-[11px] text-slate-600 mt-1">
+                                    ဒေါ်လာတန်ဖိုး: <strong>$<span id="oldOneKyatUsdDisplay">1,967.41</span></strong>
+                                </div>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-300/80 flex items-baseline justify-between gap-1">
+                                <span class="text-[11px] font-semibold text-slate-700">၁၅ ပဲရည်:</span>
+                                <span class="text-sm font-bold text-slate-900">
+                                    <span id="old15PaePrice">8,299,999</span> <span class="text-[11px] font-normal">ကျပ်</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Difference & 1 Gram Summary Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-3">
+                            <div class="text-[11px] text-slate-500">စနစ်ဟောင်း − စနစ်သစ် ကွာဟငွေ</div>
+                            <div class="text-sm font-bold text-slate-800 mt-0.5">
+                                +<span id="systemDiffDisplay">147,520</span> <span class="text-[11px] font-normal">ကျပ်</span>
+                            </div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">0.276675g (+1.69% / ၂.၀၃ ရွေးဖိုး)</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-3">
+                            <div class="text-[11px] text-slate-500">၁ ဂရမ် ရွှေဈေး (၁၆ ပဲရည်)</div>
+                            <div class="text-sm font-bold text-slate-800 mt-0.5">
+                                <span id="oneGramMmkPrice">533,131</span> <span class="text-[11px] font-normal">ကျပ်</span>
+                            </div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">$<span id="oneGramUsdPrice">118.47</span> / g</div>
+                        </div>
+                    </div>
+
+                    <!-- Market Gap & Buy/Wait Decision Card (Shown when local market price is entered) -->
+                    <div id="gapResultBox" class="hidden bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">ပြင်ပပေါက်ဈေး ခွဲခြမ်းစိတ်ဖြာချက် & ဝယ်သင့်/မဝယ်သင့် ညွှန်ပြချက်</div>
+                                <div id="localRefCaption" class="text-[11px] text-slate-500">စနစ်သစ် ၁ ကျပ်သား (16.329325g) အရင်းဈေးနှင့် နှိုင်းယှဉ်ချက်</div>
+                            </div>
+                            <span id="gapPercentageBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">+0.00%</span>
+                        </div>
+
+                        <!-- Verdict Banner -->
+                        <div id="decisionBanner" class="rounded-xl p-3 border bg-white border-slate-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="decisionVerdictTitle" class="text-sm font-extrabold text-slate-900">အခြေအနေ တွက်ချက်နေသည်</span>
+                                <span id="decisionTierBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Premium Tier</span>
+                            </div>
+                            <p id="decisionGuidanceText" class="text-xs text-slate-700 mt-1 leading-relaxed"></p>
+                            <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                                <span class="text-slate-500 font-medium">အကြံပြု DCA / ခွဲဝေမှု-</span>
+                                <span id="dcaAllocationText" class="font-bold text-amber-900"></span>
+                            </div>
+                        </div>
+
+                        <!-- Core Gap & Implied Metrics Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                            <div class="bg-white rounded-lg p-2.5 border border-slate-200/90">
+                                <div class="text-[11px] text-slate-500">အရင်းဈေး (Parity Price)</div>
+                                <div id="parityPriceDisplay" class="text-sm font-bold text-slate-900 mt-0.5">0 ကျပ်</div>
+                            </div>
+                            <div class="bg-white rounded-lg p-2.5 border border-slate-200/90">
+                                <div class="text-[11px] text-slate-500">ပရီမီယံ / ကွာဟငွေ (Gap)</div>
+                                <div id="gapAmountDisplay" class="text-sm font-bold text-slate-900 mt-0.5">0 ကျပ်</div>
+                            </div>
+                            <div class="bg-white rounded-lg p-2.5 border border-slate-200/90">
+                                <div class="text-[11px] text-slate-500">သွယ်ဝိုက် ဒေါ်လာနှုန်း (Implied USD)</div>
+                                <div id="impliedUsdDisplay" class="text-sm font-bold text-slate-900 mt-0.5">0 ကျပ်</div>
+                                <div id="impliedUsdDiffDisplay" class="text-[10px] text-slate-500 mt-0.5">ပေါက်ဈေးနှင့် 0 ကျပ် ကွာခြား</div>
+                            </div>
+                            <div class="bg-white rounded-lg p-2.5 border border-slate-200/90">
+                                <div class="text-[11px] text-slate-500">သွယ်ဝိုက် ကမ္ဘာ့ရွှေဈေး (Implied Spot)</div>
+                                <div id="impliedSpotDisplay" class="text-sm font-bold text-slate-900 mt-0.5">$0.00 / oz</div>
+                                <div id="impliedSpotDiffDisplay" class="text-[10px] text-slate-500 mt-0.5">လက်ရှိ Spot နှင့် $0.00 ကွာခြား</div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Buy/Wait Formulas Breakdown -->
+                        <div class="bg-white rounded-lg p-3 border border-slate-200/90 space-y-1.5 text-[11px] font-mono text-slate-700">
+                            <div class="font-sans font-bold text-slate-800 text-xs mb-1">ဝယ်သင့် / မဝယ်သင့် တွက်ချက်ပုံ ဖော်မြူလာများ (Live Values)</div>
+                            <div class="break-words">• Parity = (<span id="fParitySpot">$0</span> ÷ <span id="fParityRatio">1.904762</span>) × <span id="fParityUsd">0</span> = <strong id="fParityRes">0</strong></div>
+                            <div class="break-words">• Gap (MMK) = <span id="fGapLocal">0</span> − <span id="fGapParity">0</span> = <strong id="fGapRes">0</strong></div>
+                            <div class="break-words">• Premium (%) = (<span id="fPctGap">0</span> ÷ <span id="fPctParity">0</span>) × 100 = <strong id="fPctRes">0.00%</strong></div>
+                            <div class="break-words">• Implied USD = <span id="fImpUsdLocal">0</span> ÷ (<span id="fImpUsdSpot">$0</span> ÷ <span id="fImpUsdRatio">1.904762</span>) = <strong id="fImpUsdRes">0 ကျပ်</strong></div>
+                            <div class="break-words">• Implied Spot = (<span id="fImpSpotLocal">0</span> ÷ <span id="fImpSpotUsd">0</span>) × <span id="fImpSpotRatio">1.904762</span> = <strong id="fImpSpotRes">$0.00</strong></div>
+                        </div>
+
+                        <!-- Tier Thresholds Reference Table -->
+                        <div class="overflow-x-auto bg-white rounded-lg border border-slate-200/90">
+                            <table class="w-full text-left border-collapse text-[11px]">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="py-1.5 px-2 font-bold">Premium (%)</th>
+                                        <th class="py-1.5 px-2 font-bold">ဈေးကွက်အဆင့်</th>
+                                        <th class="py-1.5 px-2 font-bold">DCA / ခွဲဝေမှု</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-slate-600">
+                                    <tr id="tierRowLow">
+                                        <td class="py-1.5 px-2 font-semibold text-emerald-700">&lt; 1%</td>
+                                        <td class="py-1.5 px-2">သင့်တင့် / Discount</td>
+                                        <td class="py-1.5 px-2">ရွှေ 70% / ဒေါ်လာ 30%</td>
+                                    </tr>
+                                    <tr id="tierRowMid">
+                                        <td class="py-1.5 px-2 font-semibold text-amber-700">1% – 5%</td>
+                                        <td class="py-1.5 px-2">သာမန် လှုပ်ခတ်မှု</td>
+                                        <td class="py-1.5 px-2">ရွှေ 60% / ဒေါ်လာ 40% (DCA)</td>
+                                    </tr>
+                                    <tr id="tierRowHigh">
+                                        <td class="py-1.5 px-2 font-semibold text-orange-700">&gt; 5% – 15%</td>
+                                        <td class="py-1.5 px-2">ပရီမီယံ မြင့်တက်</td>
+                                        <td class="py-1.5 px-2">ရွှေ 40% / ဒေါ်လာ 60% (သတိထား)</td>
+                                    </tr>
+                                    <tr id="tierRowSpike">
+                                        <td class="py-1.5 px-2 font-semibold text-rose-700">&gt; 15%</td>
+                                        <td class="py-1.5 px-2">အလွန်ခုန်တက် (Spike)</td>
+                                        <td class="py-1.5 px-2">ရွှေ 20% / ဒေါ်လာ 80% (စောင့်ဆိုင်း)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formula & Breakdown Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+                        <i data-lucide="calculator" class="w-4 h-4 text-amber-600"></i>
+                        <span>တွက်ချက်မှု အဆင့်ဆင့် (Formula နှိုင်းယှဉ်ချက်)</span>
+                    </h3>
+                    
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-xs space-y-2.5 text-slate-700">
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                            <span class="text-slate-600 font-medium">စနစ်သစ် ၁ ကျပ်သား (၁၂၀ ရွေး)-</span>
+                            <span class="font-semibold text-amber-800">16.329325g (1ပဲ=7.5ရွေး, 1ရွေး≈0.1361g)</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                            <span class="text-slate-600 font-medium">စနစ်ဟောင်း ၁ ကျပ်သား (၁၂၈ ရွေး)-</span>
+                            <span class="font-semibold text-slate-800">16.606g (1ပဲ=8ရွေး, 1ရွေး≈0.1297g)</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                            <span class="text-slate-600 font-medium">အလေးချိန် ကွာဟချက် (16.606 − 16.329325)-</span>
+                            <span class="font-semibold text-slate-800">0.276675g (စနစ်သစ် 2.03 ရွေး / ဟောင်း 2.13 ရွေး)</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                            <span class="text-slate-600 font-medium">စနစ်သစ် ကိန်းသေအချိုး (31.1034768 ÷ 16.329325)-</span>
+                            <span class="font-semibold text-amber-800">1.9047619</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                            <span class="text-slate-600 font-medium">စနစ်ဟောင်း ကိန်းသေအချိုး (31.1034768 ÷ 16.606)-</span>
+                            <span class="font-semibold text-slate-800">1.8730264</span>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-slate-500">စနစ်သစ် ၁ ကျပ်သား (၁၆ ပဲ / ၁၅ ပဲ ÷1.0667) တွက်ချက်ပုံ-</div>
+                            <div class="font-mono bg-white px-2.5 py-1.5 rounded border border-slate-200 text-slate-800 text-[11px]">
+                                ($<span id="step1WorldGold">3685</span> ÷ 1.9047619) × <span id="step2ExchangeRate">4,500</span> = <strong><span id="step2FinalMmk">8,705,812</span> ကျပ်</strong>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-slate-500">စနစ်ဟောင်း ၁ ကျပ်သား (၁၆ ပဲ / ၁၅ ပဲ ÷1.0667) တွက်ချက်ပုံ-</div>
+                            <div class="font-mono bg-white px-2.5 py-1.5 rounded border border-slate-200 text-slate-800 text-[11px]">
+                                ($<span id="step1OldWorldGold">3685</span> ÷ 1.8730264) × <span id="step2OldExchangeRate">4,500</span> = <strong><span id="step2OldFinalMmk">8,853,332</span> ကျပ်</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-5xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1">
+            <div>မှတ်ချက် - ဤတွက်ချက်မှုသည် ကမ္ဘာ့ရွှေဈေးနှင့် ဒေါ်လာငွေလဲနှုန်းအပေါ် အခြေခံထားသော <strong>အရင်းဈေး (Parity Price)</strong> ဖြစ်ပြီး ပြင်ပရွှေဆိုင်များ၏ လက်ခ၊ အလျော့တွက်နှင့် ဈေးကွက်ဝယ်လိုအားပေါ်မူတည်၍ အနည်းငယ် ကွာခြားနိုင်ပါသည်။</div>
+            <div class="text-slate-400">ပညာရေးနှင့် ဈေးကွက်ခွဲခြမ်းစိတ်ဖြာမှု လေ့လာရန်သာ ဖြစ်ပြီး ငွေကြေးရင်းနှီးမြှုပ်နှံမှု အကြံပြုချက် (Financial Advice) မဟုတ်ပါ။</div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Constants for New & Old Myanmar Gold Weight Systems
+        const TROY_OUNCE_GRAMS = 31.1034768;
+        const NEW_KYAT_GRAMS = 16.329325;
+        const OLD_KYAT_GRAMS = 16.606;
+        const NEW_YWAY_GRAMS = NEW_KYAT_GRAMS / 120; // ~0.136077708333g
+        const OLD_YWAY_GRAMS = OLD_KYAT_GRAMS / 128; // ~0.129734375g
+        const SYSTEM_DIFF_GRAMS = OLD_KYAT_GRAMS - NEW_KYAT_GRAMS; // 0.276675g
+        const SYSTEM_DIFF_NEW_YWAY = SYSTEM_DIFF_GRAMS / NEW_YWAY_GRAMS; // ~2.0332 new yway
+        const SYSTEM_DIFF_OLD_YWAY = SYSTEM_DIFF_GRAMS / OLD_YWAY_GRAMS; // ~2.1326 old yway
+        const OZ_TO_NEW_KYAT_RATIO = TROY_OUNCE_GRAMS / NEW_KYAT_GRAMS; // ~1.9047619
+        const OZ_TO_OLD_KYAT_RATIO = TROY_OUNCE_GRAMS / OLD_KYAT_GRAMS; // ~1.8730264
+        const PAE_15_DIVISOR = 1.0666667; // 16 / 15 purity ratio divisor
+
+        let currentPurity = 16; // 16 Pae-yay (default) or 15 Pae-yay
+        let currentWeightSystem = 'new'; // 'new' (16.329325g) or 'old' (16.606g)
+        let localPriceRefSystem = 'new'; // 'new' (16.329325g) or 'old' (16.606g)
+
+        // DOM Elements
+        const worldGoldInput = document.getElementById('worldGoldInput');
+        const usdRateInput = document.getElementById('usdRateInput');
+        const localMarketInput = document.getElementById('localMarketInput');
+        const kyatInput = document.getElementById('kyatInput');
+        const paeInput = document.getElementById('paeInput');
+        const ywayInput = document.getElementById('ywayInput');
+
+        // Format numbers with commas
+        function formatNumber(num, decimals = 0) {
+            if (isNaN(num) || !isFinite(num)) return '0';
+            return num.toLocaleString('en-US', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // Quick adjust helper for inputs
+        function adjustValue(inputId, delta) {
+            const input = document.getElementById(inputId);
+            const currentVal = parseFloat(input.value) || 0;
+            const newVal = Math.max(0, currentVal + delta);
+            input.value = Number.isInteger(newVal) ? newVal : newVal.toFixed(2);
+            if (inputId === 'worldGoldInput') {
+                setApiStatus('manual');
+            }
+            calculateAll();
+        }
+
+        // Update API Status Badge UI
+        function setApiStatus(state, sourceName = '') {
+            const badge = document.getElementById('apiStatusBadge');
+            const dot = document.getElementById('apiStatusDot');
+            const text = document.getElementById('apiStatusText');
+            const errorBanner = document.getElementById('apiErrorBanner');
+            const lastUpdatedEl = document.getElementById('lastUpdatedText');
+
+            if (state === 'loading') {
+                badge.className = "text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full flex items-center gap-1.5";
+                dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-ping";
+                text.textContent = "API မှ ရယူနေသည်...";
+                errorBanner.classList.add('hidden');
+            } else if (state === 'live') {
+                badge.className = "text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full flex items-center gap-1.5";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                text.textContent = `Live API (${sourceName})`;
+                errorBanner.classList.add('hidden');
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                lastUpdatedEl.textContent = `နောက်ဆုံးရယူချိန်: ${timeStr} (USD/oz)`;
+            } else if (state === 'manual') {
+                badge.className = "text-xs font-medium bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded-full flex items-center gap-1.5";
+                dot.className = "w-2 h-2 rounded-full bg-blue-500";
+                text.textContent = "ကိုယ်တိုင်ထည့်သွင်းမှု (Manual)";
+                lastUpdatedEl.textContent = "USD / 1 Troy Oz (31.1035g)";
+            } else if (state === 'error') {
+                badge.className = "text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-full flex items-center gap-1.5";
+                dot.className = "w-2 h-2 rounded-full bg-rose-500";
+                text.textContent = "ကိုယ်တိုင်ထည့်သွင်းမှု (Offline)";
+                errorBanner.classList.remove('hidden');
+                lastUpdatedEl.textContent = "USD / 1 Troy Oz (31.1035g)";
+            }
+        }
+
+        // Fetch Live World Gold Spot Price (USD/oz) with Multi-API Fallback
+        async function fetchLiveGoldPrice() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            const refreshBtn = document.getElementById('refreshApiBtn');
+            const inlineRefreshIcon = document.getElementById('inlineRefreshIcon');
+            const inlineRefreshBtn = document.getElementById('inlineRefreshBtn');
+            
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+            if (refreshBtn) refreshBtn.disabled = true;
+            if (inlineRefreshIcon) inlineRefreshIcon.classList.add('animate-spin');
+            if (inlineRefreshBtn) inlineRefreshBtn.disabled = true;
+            setApiStatus('loading');
+
+            // List of public CORS-friendly endpoints returning Gold Spot / PAXG (~1 troy oz gold)
+            const endpoints = [
+                {
+                    name: 'Gold-API',
+                    url: 'https://api.gold-api.com/price/XAU',
+                    parse: (data) => parseFloat(data.price)
+                },
+                {
+                    name: 'Coinbase XAU',
+                    url: 'https://api.coinbase.com/v2/prices/XAU-USD/spot',
+                    parse: (data) => parseFloat(data?.data?.amount)
+                },
+                {
+                    name: 'Binance PAXG',
+                    url: 'https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT',
+                    parse: (data) => parseFloat(data?.price)
+                }
+            ];
+
+            let fetchedPrice = null;
+            let usedSource = '';
+
+            for (const ep of endpoints) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    const res = await fetch(ep.url, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const price = ep.parse(data);
+                    if (price && !isNaN(price) && price > 500 && price < 20000) {
+                        fetchedPrice = Number(price.toFixed(2));
+                        usedSource = ep.name;
+                        break;
+                    }
+                } catch (e) {
+                    // Try next fallback endpoint
+                }
+            }
+
+            if (fetchedPrice !== null) {
+                worldGoldInput.value = fetchedPrice;
+                setApiStatus('live', usedSource);
+                calculateAll();
+            } else {
+                setApiStatus('error');
+                calculateAll();
+            }
+
+            if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+            if (refreshBtn) refreshBtn.disabled = false;
+            if (inlineRefreshIcon) inlineRefreshIcon.classList.remove('animate-spin');
+            if (inlineRefreshBtn) inlineRefreshBtn.disabled = false;
+        }
+
+        // Set local market reference system ('new' or 'old')
+        function setLocalPriceReference(sys) {
+            localPriceRefSystem = sys;
+            const btnNew = document.getElementById('btnLocalRefNew');
+            const btnOld = document.getElementById('btnLocalRefOld');
+            const caption = document.getElementById('localRefCaption');
+
+            if (sys === 'new') {
+                btnNew.className = "px-2 py-0.5 font-bold rounded-md bg-amber-600 text-white transition";
+                btnOld.className = "px-2 py-0.5 font-medium rounded-md text-slate-600 hover:text-slate-900 transition";
+                caption.textContent = "စနစ်သစ် ၁ ကျပ်သား (16.329325g) အရင်းဈေးနှင့် နှိုင်းယှဉ်ချက်";
+            } else {
+                btnOld.className = "px-2 py-0.5 font-bold rounded-md bg-slate-700 text-white transition";
+                btnNew.className = "px-2 py-0.5 font-medium rounded-md text-slate-600 hover:text-slate-900 transition";
+                caption.textContent = "စနစ်ဟောင်း ၁ ကျပ်သား (16.606g) အရင်းဈေးနှင့် နှိုင်းယှဉ်ချက်";
+            }
+            calculateAll();
+        }
+
+        // Clear local market price input
+        function clearLocalMarketPrice() {
+            localMarketInput.value = '';
+            calculateAll();
+        }
+
+        // Set weight calculation system ('new' or 'old')
+        function setWeightSystem(sys) {
+            currentWeightSystem = sys;
+            const btnNew = document.getElementById('btnWeightNew');
+            const btnOld = document.getElementById('btnWeightOld');
+            const ywayLabel = document.getElementById('ywayInputLabel');
+            const sysLabel = document.getElementById('selectedSystemLabel');
+
+            if (sys === 'new') {
+                btnNew.className = "px-2.5 py-1 text-xs font-bold rounded-md bg-amber-600 text-white shadow-sm transition";
+                btnOld.className = "px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition";
+                ywayLabel.textContent = "ရွေး (၇.၅ ရွေး = ၁ ပဲ)";
+                ywayInput.max = "7.49";
+                sysLabel.textContent = "စနစ်သစ်";
+                sysLabel.className = "font-semibold text-amber-700";
+            } else {
+                btnOld.className = "px-2.5 py-1 text-xs font-bold rounded-md bg-slate-700 text-white shadow-sm transition";
+                btnNew.className = "px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition";
+                ywayLabel.textContent = "ရွေး (၈ ရွေး = ၁ ပဲ)";
+                ywayInput.max = "7.99";
+                sysLabel.textContent = "စနစ်ဟောင်း";
+                sysLabel.className = "font-semibold text-slate-700";
+            }
+            calculateAll();
+        }
+
+        // Set purity (16 Pae-yay or 15 Pae-yay)
+        function setPurity(pae) {
+            currentPurity = pae;
+            const btn16 = document.getElementById('btn16Pae');
+            const btn15 = document.getElementById('btn15Pae');
+            const label = document.getElementById('selectedPurityLabel');
+
+            if (pae === 16) {
+                btn16.className = "px-2.5 py-1 text-xs font-bold rounded-md bg-white text-amber-700 shadow-sm transition";
+                btn15.className = "px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition";
+                label.textContent = "၁၆ ပဲရည်";
+            } else {
+                btn15.className = "px-2.5 py-1 text-xs font-bold rounded-md bg-white text-amber-700 shadow-sm transition";
+                btn16.className = "px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition";
+                label.textContent = "၁၅ ပဲရည်";
+            }
+            calculateAll();
+        }
+
+        // Set weight preset helper
+        function setWeight(k, p, y) {
+            kyatInput.value = k;
+            paeInput.value = p;
+            ywayInput.value = y;
+            calculateAll();
+        }
+
+        // Reset all inputs to default sample values & re-fetch live price
+        function resetDefaults() {
+            worldGoldInput.value = 3685;
+            usdRateInput.value = 4500;
+            localMarketInput.value = '';
+            kyatInput.value = 1;
+            paeInput.value = 0;
+            ywayInput.value = 0;
+            setWeightSystem('new');
+            setLocalPriceReference('new');
+            setPurity(16);
+            fetchLiveGoldPrice();
+        }
+
+        // Main Calculation Function
+        function calculateAll() {
+            const worldGoldUsd = Math.max(0, parseFloat(worldGoldInput.value) || 0);
+            const usdRateMmk = Math.max(0, parseFloat(usdRateInput.value) || 0);
+            const localMarketMmk = parseFloat(localMarketInput.value) || 0;
+
+            // 1. New System 1 Kyat-thar (16.329325g) Calculation
+            const newOneKyatUsd = worldGoldUsd / OZ_TO_NEW_KYAT_RATIO;
+            const newOneKyatMmk16Pae = newOneKyatUsd * usdRateMmk;
+            const newOneKyatMmk15Pae = newOneKyatMmk16Pae / PAE_15_DIVISOR;
+
+            // 2. Old System 1 Kyat-thar (16.606g) Calculation
+            const oldOneKyatUsd = worldGoldUsd / OZ_TO_OLD_KYAT_RATIO;
+            const oldOneKyatMmk16Pae = oldOneKyatUsd * usdRateMmk;
+            const oldOneKyatMmk15Pae = oldOneKyatMmk16Pae / PAE_15_DIVISOR;
+
+            // 3. Difference & 1 Gram Price
+            const systemDiffMmk = oldOneKyatMmk16Pae - newOneKyatMmk16Pae;
+            const systemDiffPct = newOneKyatMmk16Pae > 0 ? (systemDiffMmk / newOneKyatMmk16Pae) * 100 : 0;
+            const oneGramUsd = worldGoldUsd / TROY_OUNCE_GRAMS;
+            const oneGramMmk = oneGramUsd * usdRateMmk;
+
+            // Update New System Card Displays
+            document.getElementById('main16PaePrice').textContent = formatNumber(Math.round(newOneKyatMmk16Pae));
+            document.getElementById('oneKyatUsdDisplay').textContent = formatNumber(newOneKyatUsd, 2);
+            document.getElementById('main15PaePrice').textContent = formatNumber(Math.round(newOneKyatMmk15Pae));
+
+            // Update Old System Card Displays
+            document.getElementById('old16PaePrice').textContent = formatNumber(Math.round(oldOneKyatMmk16Pae));
+            document.getElementById('oldOneKyatUsdDisplay').textContent = formatNumber(oldOneKyatUsd, 2);
+            document.getElementById('old15PaePrice').textContent = formatNumber(Math.round(oldOneKyatMmk15Pae));
+
+            // Update Difference & 1 Gram Displays
+            document.getElementById('systemDiffDisplay').textContent = formatNumber(Math.round(systemDiffMmk));
+            document.getElementById('oneGramMmkPrice').textContent = formatNumber(Math.round(oneGramMmk));
+            document.getElementById('oneGramUsdPrice').textContent = formatNumber(oneGramUsd, 2);
+
+            // Update Formula Breakdown Steps
+            const formattedGold = formatNumber(worldGoldUsd, worldGoldUsd % 1 === 0 ? 0 : 2);
+            const formattedRate = formatNumber(usdRateMmk);
+            document.getElementById('step1WorldGold').textContent = formattedGold;
+            document.getElementById('step2ExchangeRate').textContent = formattedRate;
+            document.getElementById('step2FinalMmk').textContent = formatNumber(Math.round(newOneKyatMmk16Pae));
+
+            document.getElementById('step1OldWorldGold').textContent = formattedGold;
+            document.getElementById('step2OldExchangeRate').textContent = formattedRate;
+            document.getElementById('step2OldFinalMmk').textContent = formatNumber(Math.round(oldOneKyatMmk16Pae));
+
+            // 4. Custom Weight Calculation (Supports both New System 120 Yway & Old System 128 Yway)
+            const kyat = Math.max(0, parseFloat(kyatInput.value) || 0);
+            const pae = Math.max(0, parseFloat(paeInput.value) || 0);
+            const yway = Math.max(0, parseFloat(ywayInput.value) || 0);
+
+            const ywayPerPae = currentWeightSystem === 'new' ? 7.5 : 8;
+            const ywayPerKyat = currentWeightSystem === 'new' ? 120 : 128;
+            const kyatGrams = currentWeightSystem === 'new' ? NEW_KYAT_GRAMS : OLD_KYAT_GRAMS;
+
+            const totalYway = (kyat * ywayPerKyat) + (pae * ywayPerPae) + yway;
+            const totalKyatFraction = totalYway / ywayPerKyat;
+            const totalGrams = totalKyatFraction * kyatGrams;
+
+            const basePrice16 = currentWeightSystem === 'new' ? newOneKyatMmk16Pae : oldOneKyatMmk16Pae;
+            const basePrice15 = currentWeightSystem === 'new' ? newOneKyatMmk15Pae : oldOneKyatMmk15Pae;
+            const activeBasePrice = currentPurity === 16 ? basePrice16 : basePrice15;
+            const customWeightPrice = totalKyatFraction * activeBasePrice;
+
+            document.getElementById('totalGramsDisplay').textContent = formatNumber(totalGrams, 3);
+            document.getElementById('totalYwayDisplay').textContent = formatNumber(totalYway, totalYway % 1 === 0 ? 0 : 2);
+            document.getElementById('customWeightPriceDisplay').textContent = formatNumber(Math.round(customWeightPrice));
+
+            // 5. Local Market Price Gap & Buy/Wait Decision Metrics
+            const gapBox = document.getElementById('gapResultBox');
+            if (localMarketMmk > 0 && worldGoldUsd > 0 && usdRateMmk > 0) {
+                gapBox.classList.remove('hidden');
+
+                const refRatio = localPriceRefSystem === 'new' ? OZ_TO_NEW_KYAT_RATIO : OZ_TO_OLD_KYAT_RATIO;
+                const parityPrice = localPriceRefSystem === 'new' ? newOneKyatMmk16Pae : oldOneKyatMmk16Pae;
+                const gapMmk = localMarketMmk - parityPrice;
+                const gapPct = parityPrice > 0 ? (gapMmk / parityPrice) * 100 : 0;
+
+                // Implied USD/MMK rate from local gold price
+                const impliedUsdMmk = localMarketMmk / (worldGoldUsd / refRatio);
+                const impliedUsdDiff = impliedUsdMmk - usdRateMmk;
+
+                // Implied World Gold Spot (USD/oz) from local gold price & USD rate
+                const impliedSpotUsd = (localMarketMmk / usdRateMmk) * refRatio;
+                const impliedSpotDiff = impliedSpotUsd - worldGoldUsd;
+
+                const signMmk = gapMmk >= 0 ? '+' : '';
+                const signPct = gapPct >= 0 ? '+' : '';
+                const signUsdDiff = impliedUsdDiff >= 0 ? '+' : '';
+                const signSpotDiff = impliedSpotDiff >= 0 ? '+' : '';
+
+                document.getElementById('parityPriceDisplay').textContent = `${formatNumber(Math.round(parityPrice))} ကျပ်`;
+                document.getElementById('gapAmountDisplay').textContent = `${signMmk}${formatNumber(Math.round(gapMmk))} ကျပ်`;
+                document.getElementById('gapPercentageBadge').textContent = `${signPct}${gapPct.toFixed(2)}%`;
+
+                document.getElementById('impliedUsdDisplay').textContent = `${formatNumber(Math.round(impliedUsdMmk))} ကျပ်`;
+                document.getElementById('impliedUsdDiffDisplay').textContent = `ပေါက်ဈေးနှင့် ${signUsdDiff}${formatNumber(Math.round(impliedUsdDiff))} ကျပ် ကွာခြား`;
+
+                document.getElementById('impliedSpotDisplay').textContent = `$${formatNumber(impliedSpotUsd, 2)} / oz`;
+                document.getElementById('impliedSpotDiffDisplay').textContent = `လက်ရှိ Spot နှင့် ${signSpotDiff}$${formatNumber(Math.abs(impliedSpotDiff), 2)} ကွာခြား`;
+
+                // Update dynamic formulas
+                document.getElementById('fParitySpot').textContent = `$${formattedGold}`;
+                document.getElementById('fParityRatio').textContent = refRatio.toFixed(6);
+                document.getElementById('fParityUsd').textContent = formattedRate;
+                document.getElementById('fParityRes').textContent = `${formatNumber(Math.round(parityPrice))} ကျပ်`;
+
+                document.getElementById('fGapLocal').textContent = formatNumber(Math.round(localMarketMmk));
+                document.getElementById('fGapParity').textContent = formatNumber(Math.round(parityPrice));
+                document.getElementById('fGapRes').textContent = `${signMmk}${formatNumber(Math.round(gapMmk))} ကျပ်`;
+
+                document.getElementById('fPctGap').textContent = `${signMmk}${formatNumber(Math.round(gapMmk))}`;
+                document.getElementById('fPctParity').textContent = formatNumber(Math.round(parityPrice));
+                document.getElementById('fPctRes').textContent = `${signPct}${gapPct.toFixed(2)}%`;
+
+                document.getElementById('fImpUsdLocal').textContent = formatNumber(Math.round(localMarketMmk));
+                document.getElementById('fImpUsdSpot').textContent = `$${formattedGold}`;
+                document.getElementById('fImpUsdRatio').textContent = refRatio.toFixed(6);
+                document.getElementById('fImpUsdRes').textContent = `${formatNumber(Math.round(impliedUsdMmk))} ကျပ်`;
+
+                document.getElementById('fImpSpotLocal').textContent = formatNumber(Math.round(localMarketMmk));
+                document.getElementById('fImpSpotUsd').textContent = formattedRate;
+                document.getElementById('fImpSpotRatio').textContent = refRatio.toFixed(6);
+                document.getElementById('fImpSpotRes').textContent = `$${formatNumber(impliedSpotUsd, 2)}`;
+
+                // Reset row highlights
+                ['tierRowLow', 'tierRowMid', 'tierRowHigh', 'tierRowSpike'].forEach(id => {
+                    document.getElementById(id).className = "text-slate-600";
+                });
+
+                const banner = document.getElementById('decisionBanner');
+                const verdictEl = document.getElementById('decisionVerdictTitle');
+                const tierBadgeEl = document.getElementById('decisionTierBadge');
+                const guidanceEl = document.getElementById('decisionGuidanceText');
+                const dcaEl = document.getElementById('dcaAllocationText');
+                const badgeEl = document.getElementById('gapPercentageBadge');
+                const gapAmtEl = document.getElementById('gapAmountDisplay');
+
+                if (gapPct < 1) {
+                    banner.className = "rounded-xl p-3 border bg-emerald-50/80 border-emerald-200";
+                    verdictEl.textContent = "အခြေအနေကောင်း / DCA ဝယ်ယူရန် သင့်တော်သော အဆင့်";
+                    tierBadgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+                    tierBadgeEl.textContent = "Low Premium (< 1%)";
+                    guidanceEl.textContent = "ပြင်ပပေါက်ဈေးသည် ကမ္ဘာ့ရွှေဈေးနှင့် ဒေါ်လာဈေးအရ တွက်ချက်ထားသော အရင်းဈေးနှင့် နီးကပ်နေပါသည်။ ရေရှည်စုဆောင်းရန် သတ်မှတ်ထားသော အစီအစဉ်အတိုင်း DCA ဖြင့် ဝယ်ယူရန် သင့်တော်ပါသည်။";
+                    dcaEl.textContent = "ရွှေ 70% / ဒေါ်လာ 30% (သတ်မှတ် DCA အပိုင်းအတိုင်း ဝယ်ယူနိုင်)";
+                    badgeEl.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+                    gapAmtEl.className = "text-sm font-bold text-emerald-700";
+                    document.getElementById('tierRowLow').className = "bg-emerald-50/90 font-semibold text-emerald-950";
+                } else if (gapPct <= 5) {
+                    banner.className = "rounded-xl p-3 border bg-amber-50/80 border-amber-200";
+                    verdictEl.textContent = "သာမန်ဈေးကွက် လှုပ်ခတ်မှု / အပိုင်းလိုက် DCA ခွဲဝယ်သင့်သည်";
+                    tierBadgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800";
+                    tierBadgeEl.textContent = "Normal Premium (1% - 5%)";
+                    guidanceEl.textContent = "ပရီမီယံသည် သာမန်ဈေးကွက် အတက်အကျ အတိုင်းအတာအတွင်း ရှိနေပါသည်။ တစ်ကြိမ်တည်း အကုန်ပုံအော ဝယ်ယူခြင်းထက် ရက်/အပတ်အလိုက် အပိုင်းခွဲဝယ်ယူခြင်း (DCA) က ပိုမိုသင့်လျော်ပါသည်။";
+                    dcaEl.textContent = "ရွှေ 60% / ဒေါ်လာ 40% (Lump Sum မလုပ်ဘဲ DCA ခွဲဝယ်ပါ)";
+                    badgeEl.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+                    gapAmtEl.className = "text-sm font-bold text-amber-700";
+                    document.getElementById('tierRowMid').className = "bg-amber-50/90 font-semibold text-amber-950";
+                } else if (gapPct <= 15) {
+                    banner.className = "rounded-xl p-3 border bg-orange-50/80 border-orange-200";
+                    verdictEl.textContent = "ပရီမီယံ မြင့်တက်နေသည် / ရေတိုနှင့် အစုလိုက် ဝယ်ယူမှု သတိပြုပါ";
+                    tierBadgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800";
+                    tierBadgeEl.textContent = "Elevated Premium (> 5% - 15%)";
+                    guidanceEl.textContent = "ကမ္ဘာ့ရွှေဈေးနှင့် ဒေါ်လာဈေးထက် ပြည်တွင်းရွှေပရီမီယံ သိသိသာသာ ပိုများနေပါသည်။ ဈေးကွက်စိတ်ခံစားမှု အနည်းငယ် ပြန်အေးသွားပါက ပရီမီယံ ပြန်လျော့ကျနိုင်သဖြင့် ရေတိုအတွက် ရှောင်ရှားပြီး ခွဲဝေမှုကို ချိန်ဆပါ။";
+                    dcaEl.textContent = "ရွှေ 40% / ဒေါ်လာ 60% (အပိုင်းသေးများဖြင့်သာ ချိန်ဆဝယ်ယူပါ)";
+                    badgeEl.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-800";
+                    gapAmtEl.className = "text-sm font-bold text-orange-700";
+                    document.getElementById('tierRowHigh').className = "bg-orange-50/90 font-semibold text-orange-950";
+                } else {
+                    banner.className = "rounded-xl p-3 border bg-rose-50/80 border-rose-200";
+                    verdictEl.textContent = "ပရီမီယံ အလွန်မြင့်မား (Spike) / ဝယ်ယူမှု ခေတ္တစောင့်ဆိုင်းသင့်သည်";
+                    tierBadgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800";
+                    tierBadgeEl.textContent = "High Spike (> 15%)";
+                    guidanceEl.textContent = "ပြည်တွင်းရွှေဈေးသည် အရင်းဈေးထက် အလွန်ခုန်တက်နေသော အဆင့်ဖြစ်ပါသည်။ အခြေအနေ ပြန်ငြိမ်သွားချိန်တွင် Gap ပြန်လျော့ကျနိုင်ခြေ များသဖြင့် ယခုအချိန်တွင် ဝယ်ယူမှုကို ခေတ္တရပ်နား/စောင့်ဆိုင်းခြင်း သို့မဟုတ် အနည်းဆုံး အပိုင်းဖြင့်သာ ချိန်ဆသင့်ပါသည်။";
+                    dcaEl.textContent = "ရွှေ 20% / ဒေါ်လာ 80% (Gap ပြန်ငြိမ်ချိန်ကို စောင့်ဆိုင်းရန် သင့်တော်)";
+                    badgeEl.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800";
+                    gapAmtEl.className = "text-sm font-bold text-rose-700";
+                    document.getElementById('tierRowSpike').className = "bg-rose-50/90 font-semibold text-rose-950";
+                }
+            } else {
+                gapBox.classList.add('hidden');
+            }
+        }
+
+        // Copy summary to clipboard using execCommand for iframe compatibility
+        function copyResult() {
+            const worldGold = worldGoldInput.value || 0;
+            const usdRate = usdRateInput.value || 0;
+            const newPrice16 = document.getElementById('main16PaePrice').textContent;
+            const newPrice15 = document.getElementById('main15PaePrice').textContent;
+            const oldPrice16 = document.getElementById('old16PaePrice').textContent;
+            const oldPrice15 = document.getElementById('old15PaePrice').textContent;
+
+            const textToCopy = `မြန်မာရွှေဈေး တွက်ချက်မှု (စနစ်သစ် / စနစ်ဟောင်း)\n` +
+                               `- ကမ္ဘာ့ရွှေဈေး: $${worldGold}/oz\n` +
+                               `- ဒေါ်လာဈေး: ${formatNumber(parseFloat(usdRate))} ကျပ်\n` +
+                               `[စနစ်သစ် - 16.3293g]\n` +
+                               `• ၁၆ ပဲရည်: ${newPrice16} ကျပ်\n` +
+                               `• ၁၅ ပဲရည်: ${newPrice15} ကျပ်\n` +
+                               `[စနစ်ဟောင်း - 16.606g]\n` +
+                               `• ၁၆ ပဲရည်: ${oldPrice16} ကျပ်\n` +
+                               `• ၁၅ ပဲရည်: ${oldPrice15} ကျပ်`;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                const btnText = document.getElementById('copyBtnText');
+                btnText.textContent = 'ကူးယူပြီးပါပြီ';
+                setTimeout(() => {
+                    btnText.textContent = 'ကူးယူရန်';
+                }, 2000);
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // Event Listeners for Real-time updates
+        worldGoldInput.addEventListener('input', () => {
+            setApiStatus('manual');
+            calculateAll();
+        });
+
+        [usdRateInput, localMarketInput, kyatInput, paeInput, ywayInput].forEach(el => {
+            el.addEventListener('input', calculateAll);
+        });
+
+        // Initial calculation & auto-fetch live gold price on load
+        window.addEventListener('DOMContentLoaded', () => {
+            calculateAll();
+            fetchLiveGoldPrice();
+        });
+    </script>
+</body>
+</html>
