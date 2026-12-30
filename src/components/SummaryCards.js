@@ -35,13 +35,13 @@ const SummaryCards = ({ transactions, activeTab, onTabChange }) => {
       <button
         onClick={() => onTabChange('balance')}
         className={`rounded-xl p-3 text-center transition-all bg-primary-tint ${
-          activeTab === 'balance' ? 'ring-2 ring-[var(--primary-400)]' : ''
+          activeTab === 'balance' ? 'ring-2 ring-(--primary-400)' : ''
         }`}
       >
-        <div className="text-xs text-[var(--primary-600)] dark:text-[var(--primary-400)] font-medium">{t('tab.net')}</div>
+        <div className="text-xs text-(--primary-600) dark:text-(--primary-400) font-medium">{t('tab.net')}</div>
         <div className={`text-sm font-bold mt-1 truncate ${
           net >= 0
-            ? 'text-[var(--primary-700)] dark:text-[var(--primary-300)]'
+            ? 'text-(--primary-700) dark:text-(--primary-300)'
             : 'text-red-700 dark:text-red-300'
         }`}>
           {net < 0 ? '-' : ''}{fmt(net)}

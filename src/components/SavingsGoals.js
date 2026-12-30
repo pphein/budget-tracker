@@ -18,14 +18,14 @@ const SavingsGoals = ({ goals, transactions, onManage }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm mb-3">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs mb-3">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)]">
+        <h3 className="text-sm font-semibold text-(--primary-600) dark:text-(--primary-400)">
           Savings Goals
         </h3>
         <button
           onClick={onManage}
-          className="text-xs text-[var(--primary-500)] font-medium"
+          className="text-xs text-(--primary-500) font-medium"
         >
           Manage
         </button>
@@ -50,7 +50,7 @@ const SavingsGoals = ({ goals, transactions, onManage }) => {
               </div>
               <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all ${done ? 'bg-yellow-400' : 'bg-[var(--primary-500)]'}`}
+                  className={`h-full rounded-full transition-all ${done ? 'bg-yellow-400' : 'bg-(--primary-500)'}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>

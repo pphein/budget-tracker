@@ -40,11 +40,11 @@ const KEYPAD_LAYOUT_OPTIONS = [
 const Toggle = ({ enabled, onToggle }) => (
   <button
     onClick={() => onToggle(!enabled)}
-    className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none ${
-      enabled ? 'bg-[var(--primary-500)]' : 'bg-gray-300 dark:bg-gray-600'
+    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-hidden ${
+      enabled ? 'bg-(--primary-500)' : 'bg-gray-300 dark:bg-gray-600'
     }`}
   >
-    <span className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+    <span className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
       enabled ? 'translate-x-6' : 'translate-x-1'
     }`} />
   </button>
@@ -229,7 +229,7 @@ const SettingsModal = ({
     <>
     <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 shrink-0">
         <h2 className="text-lg font-bold text-gray-800 dark:text-white">{t('settings.title')}</h2>
         <button
           onClick={onClose}
@@ -261,12 +261,12 @@ const SettingsModal = ({
             <button
               onClick={onToggleTheme}
               aria-label="Toggle dark mode"
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${
-                theme === 'dark' ? 'bg-[var(--primary-500)]' : 'bg-gray-300 dark:bg-gray-600'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-hidden ${
+                theme === 'dark' ? 'bg-(--primary-500)' : 'bg-gray-300 dark:bg-gray-600'
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
                   theme === 'dark' ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -289,7 +289,7 @@ const SettingsModal = ({
                   }`}
                 >
                   <span
-                    className="w-8 h-8 rounded-full shadow-sm flex items-center justify-center"
+                    className="w-8 h-8 rounded-full shadow-xs flex items-center justify-center"
                     style={{ backgroundColor: t.colors[500] }}
                   >
                     {active && <CheckIcon className="w-4 h-4 text-white" />}
@@ -311,7 +311,7 @@ const SettingsModal = ({
                   onClick={() => setLang(l.id)}
                   className={`flex items-center justify-center py-2.5 rounded-xl border-2 text-sm font-medium transition-all ${
                     active
-                      ? 'border-[var(--primary-500)] text-[var(--primary-600)] dark:text-[var(--primary-400)]'
+                      ? 'border-(--primary-500) text-(--primary-600) dark:text-(--primary-400)'
                       : 'border-transparent bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:border-gray-200 dark:hover:border-gray-600'
                   }`}
                 >
@@ -350,7 +350,7 @@ const SettingsModal = ({
                   onClick={handleFetchLive}
                   disabled={fetching}
                   title="Fetch live price from goldapi.io"
-                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-lg bg-yellow-500 hover:bg-yellow-600 active:bg-yellow-700 disabled:opacity-50 text-white text-xs font-medium flex-shrink-0 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-lg bg-yellow-500 hover:bg-yellow-600 active:bg-yellow-700 disabled:opacity-50 text-white text-xs font-medium shrink-0 transition-colors"
                 >
                   <ArrowPathIcon className={`w-4 h-4 ${fetching ? 'animate-spin' : ''}`} />
                   {fetching ? 'Fetching…' : 'Live'}
@@ -366,7 +366,7 @@ const SettingsModal = ({
                   href="https://www.goldapi.io"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ml-2 text-[var(--primary-500)] hover:underline"
+                  className="ml-2 text-(--primary-500) hover:underline"
                 >
                   (free — 100 req/month)
                 </a>
@@ -423,7 +423,7 @@ const SettingsModal = ({
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   goldSaved
                     ? 'bg-green-500 text-white'
-                    : 'bg-[var(--primary-500)] hover:bg-[var(--primary-600)] text-white'
+                    : 'bg-(--primary-500) hover:bg-(--primary-600) text-white'
                 }`}
               >
                 {goldSaved ? 'Saved!' : 'Save'}
@@ -680,7 +680,7 @@ const SettingsModal = ({
                         onClick={() => onTaxSettingsChange({ ...taxSettings, country: c.code })}
                         className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 transition-all text-xs font-medium ${
                           active
-                            ? 'border-[var(--primary-500)] bg-[var(--primary-50)] dark:bg-[var(--primary-900)]/30 text-[var(--primary-600)] dark:text-[var(--primary-400)]'
+                            ? 'border-(--primary-500) bg-(--primary-50) dark:bg-(--primary-900)/30 text-(--primary-600) dark:text-(--primary-400)'
                             : 'border-transparent bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
                         }`}
                       >
@@ -709,11 +709,11 @@ const SettingsModal = ({
             </div>
             <button
               onClick={handleTogglePin}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${
-                pinEnabled ? 'bg-[var(--primary-500)]' : 'bg-gray-300 dark:bg-gray-600'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-hidden ${
+                pinEnabled ? 'bg-(--primary-500)' : 'bg-gray-300 dark:bg-gray-600'
               }`}
             >
-              <span className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+              <span className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
                 pinEnabled ? 'translate-x-6' : 'translate-x-1'
               }`} />
             </button>
@@ -737,11 +737,11 @@ const SettingsModal = ({
                     <span className="text-sm font-medium text-gray-700 dark:text-gray-200">{t('settings.biometricUnlock')}</span>
                     <button
                       onClick={handleToggleBiometric}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${
-                        biometricEnabled ? 'bg-[var(--primary-500)]' : 'bg-gray-300 dark:bg-gray-600'
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-hidden ${
+                        biometricEnabled ? 'bg-(--primary-500)' : 'bg-gray-300 dark:bg-gray-600'
                       }`}
                     >
-                      <span className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                      <span className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
                         biometricEnabled ? 'translate-x-6' : 'translate-x-1'
                       }`} />
                     </button>
@@ -762,7 +762,7 @@ const SettingsModal = ({
                       onClick={() => handleLockTimeout(value)}
                       className={`flex-1 py-2 text-xs font-medium transition-colors ${
                         lockTimeout === value
-                          ? 'bg-[var(--primary-500)] text-white'
+                          ? 'bg-(--primary-500) text-white'
                           : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
                       }`}
                     >
@@ -782,7 +782,7 @@ const SettingsModal = ({
                       onClick={() => handleKeypadLayoutChange(value)}
                       className={`flex-1 py-2 text-xs font-medium transition-colors ${
                         keypadLayout === value
-                          ? 'bg-[var(--primary-500)] text-white'
+                          ? 'bg-(--primary-500) text-white'
                           : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
                       }`}
                     >
@@ -816,7 +816,7 @@ const SettingsModal = ({
                   onClick={() => handleStorageChange(value)}
                   className={`flex-1 py-2.5 text-xs font-medium transition-colors ${
                     storageType === value
-                      ? 'bg-[var(--primary-500)] text-white'
+                      ? 'bg-(--primary-500) text-white'
                       : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
                   }`}
                 >
@@ -908,7 +908,7 @@ const SettingsModal = ({
             </h3>
             <button
               onClick={onInstall}
-              className="w-full flex items-center gap-3 px-3 py-3 rounded-xl bg-[var(--primary-500)] hover:bg-[var(--primary-600)] text-white transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-3 rounded-xl bg-(--primary-500) hover:bg-(--primary-600) text-white transition-colors"
             >
               <ArrowDownTrayIcon className="w-5 h-5" />
               <span className="text-sm font-medium">Install App</span>

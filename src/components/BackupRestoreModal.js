@@ -73,7 +73,7 @@ const BackupRestoreModal = ({ isOpen, onClose, onRestored }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-100 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={step === 'confirm' ? undefined : onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800">
@@ -86,7 +86,7 @@ const BackupRestoreModal = ({ isOpen, onClose, onRestored }) => {
         <div className="px-4 py-5 space-y-4">
           {step === 'pick' && (
             <>
-              <label className="flex flex-col items-center gap-2 px-4 py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl cursor-pointer hover:border-[var(--primary-400)]">
+              <label className="flex flex-col items-center gap-2 px-4 py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl cursor-pointer hover:border-(--primary-400)">
                 <ArrowUpTrayIcon className="w-8 h-8 text-gray-400" />
                 <span className="text-sm text-gray-500 dark:text-gray-400">Tap to select a backup file</span>
                 <input type="file" accept=".json,application/json" className="hidden" onChange={handleFile} />
@@ -107,7 +107,7 @@ const BackupRestoreModal = ({ isOpen, onClose, onRestored }) => {
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setError(''); }}
                   placeholder="Backup password"
-                  className="w-full px-3 py-2.5 pr-10 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none focus:border-[var(--primary-400)]"
+                  className="w-full px-3 py-2.5 pr-10 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-hidden focus:border-(--primary-400)"
                 />
                 <button
                   type="button"
@@ -121,7 +121,7 @@ const BackupRestoreModal = ({ isOpen, onClose, onRestored }) => {
               <button
                 onClick={() => setStep('confirm')}
                 disabled={!password}
-                className="w-full py-3 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-semibold disabled:opacity-40"
+                className="w-full py-3 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-semibold disabled:opacity-40"
               >
                 Continue
               </button>
@@ -134,7 +134,7 @@ const BackupRestoreModal = ({ isOpen, onClose, onRestored }) => {
               <p className="text-xs text-gray-400 dark:text-gray-500">Reload the app to see your restored data.</p>
               <button
                 onClick={() => window.location.reload()}
-                className="w-full py-3 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-semibold"
+                className="w-full py-3 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-semibold"
               >
                 Reload App
               </button>
@@ -143,12 +143,12 @@ const BackupRestoreModal = ({ isOpen, onClose, onRestored }) => {
         </div>
       </div>
 
-      <Dialog open={step === 'confirm'} onClose={() => setStep('password')} className="relative z-[110]">
+      <Dialog open={step === 'confirm'} onClose={() => setStep('password')} className="relative z-110">
         <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
         <div className="fixed inset-0 flex items-center justify-center p-4">
           <Dialog.Panel className="w-full max-w-sm rounded-xl bg-white dark:bg-gray-800 p-6 shadow-xl">
             <div className="flex items-center gap-2 mb-2">
-              <ExclamationTriangleIcon className="w-6 h-6 text-red-500 flex-shrink-0" />
+              <ExclamationTriangleIcon className="w-6 h-6 text-red-500 shrink-0" />
               <Dialog.Title className="text-lg font-bold text-gray-800 dark:text-white">
                 Replace all data?
               </Dialog.Title>

@@ -58,7 +58,7 @@ const MonthComparison = ({ transactions, filterYears, filterMonths }) => {
   ];
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">
         Period Comparison
       </p>
@@ -77,7 +77,7 @@ const MonthComparison = ({ transactions, filterYears, filterMonths }) => {
             const isGood = good(cval, pval);
             const cColor = label === 'Income'  ? 'text-green-600 dark:text-green-400'
                          : label === 'Expense' ? 'text-red-600 dark:text-red-400'
-                         : cval >= 0           ? 'text-[var(--primary-600)] dark:text-[var(--primary-400)]'
+                         : cval >= 0           ? 'text-(--primary-600) dark:text-(--primary-400)'
                          :                       'text-red-600 dark:text-red-400';
             return (
               <tr key={label} className="border-t border-gray-100 dark:border-gray-800">

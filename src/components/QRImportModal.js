@@ -53,7 +53,7 @@ const QRImportModal = ({ isOpen, onClose, onImported }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-100 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800">
@@ -81,7 +81,7 @@ const QRImportModal = ({ isOpen, onClose, onImported }) => {
             onChange={(e) => handleTextChange(e.target.value)}
             rows={5}
             placeholder={t('qr.importPlaceholder')}
-            className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none focus:border-[var(--primary-400)] font-mono"
+            className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-hidden focus:border-(--primary-400) font-mono"
           />
 
           {txnPreview && (
@@ -117,7 +117,7 @@ const QRImportModal = ({ isOpen, onClose, onImported }) => {
           <button
             onClick={handleImport}
             disabled={busy || !text.trim()}
-            className="w-full py-3 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-semibold disabled:opacity-40"
+            className="w-full py-3 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-semibold disabled:opacity-40"
           >
             {busy ? 'Importing…' : txnPreview ? `Import ${txnPreview.tx.length} transaction${txnPreview.tx.length !== 1 ? 's' : ''}` : t('qr.import')}
           </button>

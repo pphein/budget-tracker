@@ -18,8 +18,8 @@ const Toast = ({ toast, onDismiss }) => {
       }`}
     >
       {isDelete
-        ? <TrashIcon className="w-4 h-4 flex-shrink-0" />
-        : <CheckCircleIcon className="w-4 h-4 flex-shrink-0" />}
+        ? <TrashIcon className="w-4 h-4 shrink-0" />
+        : <CheckCircleIcon className="w-4 h-4 shrink-0" />}
       {toast.message}
     </div>
   );

@@ -57,7 +57,7 @@ const TransferModal = ({ isOpen, onClose, onSave, transaction, tags, accounts })
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[45] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-45 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
       <div className="relative w-full max-w-sm rounded-2xl bg-white dark:bg-gray-800 shadow-xl">
@@ -118,7 +118,7 @@ const TransferModal = ({ isOpen, onClose, onSave, transaction, tags, accounts })
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional note"
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden placeholder-gray-400 dark:placeholder-gray-500"
             />
           </div>
         </div>
@@ -133,7 +133,7 @@ const TransferModal = ({ isOpen, onClose, onSave, transaction, tags, accounts })
           <button
             onClick={handleSave}
             disabled={!canSave}
-            className="flex-1 py-2.5 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-medium transition-colors disabled:opacity-40"
+            className="flex-1 py-2.5 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-medium transition-colors disabled:opacity-40"
           >
             Save
           </button>

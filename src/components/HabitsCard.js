@@ -62,13 +62,13 @@ const HabitsCard = ({ transactions }) => {
   const bestMonth = months.sort((a, b) => b.net - a.net)[0];
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm mb-3">
-      <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)] mb-3">Habits</h3>
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs mb-3">
+      <h3 className="text-sm font-semibold text-(--primary-600) dark:text-(--primary-400) mb-3">Habits</h3>
 
       <div className="grid grid-cols-2 gap-2 mb-2">
         {/* Streak */}
         <div className="rounded-xl bg-gray-50 dark:bg-gray-800 p-3 flex items-center gap-3">
-          <FireIcon className="w-6 h-6 text-orange-400 flex-shrink-0" />
+          <FireIcon className="w-6 h-6 text-orange-400 shrink-0" />
           <div>
             <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{streak} day{streak !== 1 ? 's' : ''}</p>
             <p className="text-xs text-gray-400 dark:text-gray-500">saving streak</p>
@@ -92,7 +92,7 @@ const HabitsCard = ({ transactions }) => {
         {/* Best month */}
         {bestMonth && (
           <div className="rounded-xl bg-gray-50 dark:bg-gray-800 p-3">
-            <p className="text-lg font-bold text-[var(--primary-600)] dark:text-[var(--primary-400)]">
+            <p className="text-lg font-bold text-(--primary-600) dark:text-(--primary-400)">
               {new Date(bestMonth.month + '-01').toLocaleDateString('en-US', { month: 'short', year: '2-digit' })}
             </p>
             <p className="text-xs text-gray-400 dark:text-gray-500">best saving month</p>

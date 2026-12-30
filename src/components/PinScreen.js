@@ -113,7 +113,7 @@ const PinScreen = ({ onUnlock }) => {
   const warnAttempts = lockoutMs <= 0 && failCount > 0 && attemptsLeft > 0;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-gray-950 flex flex-col items-center justify-center px-6">
+    <div className="fixed inset-0 z-100 bg-gray-950 flex flex-col items-center justify-center px-6">
       {/* App identity */}
       <div className="mb-12 text-center">
         <h1 className="text-2xl font-bold text-white mb-1">Budget Tracker</h1>

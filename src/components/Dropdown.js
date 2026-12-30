@@ -28,7 +28,7 @@ const Dropdown = ({ value, options, onChange, renderTrigger, align = 'left', tri
         className={triggerClassName}
       >
         {renderTrigger ? renderTrigger(selected) : <span>{selected?.label}</span>}
-        <ChevronDownIcon className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+        <ChevronDownIcon className="w-3.5 h-3.5 text-gray-400 shrink-0" />
       </button>
 
       {open && (
@@ -44,11 +44,11 @@ const Dropdown = ({ value, options, onChange, renderTrigger, align = 'left', tri
               aria-selected={o.value === value}
               onClick={() => { onChange(o.value); setOpen(false); }}
               className={`w-full flex items-center justify-between gap-3 px-3 py-1.5 text-left text-sm whitespace-nowrap hover:bg-gray-50 dark:hover:bg-gray-700 ${
-                o.value === value ? 'text-[var(--primary-600)] dark:text-[var(--primary-400)] font-medium' : 'text-gray-700 dark:text-gray-200'
+                o.value === value ? 'text-(--primary-600) dark:text-(--primary-400) font-medium' : 'text-gray-700 dark:text-gray-200'
               }`}
             >
               <span className="flex items-center gap-1.5">{o.icon}{o.label}</span>
-              {o.value === value && <CheckIcon className="w-4 h-4 flex-shrink-0" />}
+              {o.value === value && <CheckIcon className="w-4 h-4 shrink-0" />}
             </button>
           ))}
         </div>

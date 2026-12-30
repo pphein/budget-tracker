@@ -39,7 +39,7 @@ const TemplatesModal = ({ isOpen, onClose, templates, allTags, accounts, feature
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl max-h-[85vh] flex flex-col">
-        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 shrink-0">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">Templates</h2>
           <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
@@ -54,13 +54,13 @@ const TemplatesModal = ({ isOpen, onClose, templates, allTags, accounts, feature
             <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
               {types.map((t) => (
                 <button key={t} onClick={() => { setType(t); setTag(''); }}
-                  className={`flex-1 py-1.5 text-xs font-medium transition-colors ${type === t ? 'bg-[var(--primary-500)] text-white' : 'bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-400'}`}>
+                  className={`flex-1 py-1.5 text-xs font-medium transition-colors ${type === t ? 'bg-(--primary-500) text-white' : 'bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-400'}`}>
                   {t.charAt(0).toUpperCase() + t.slice(1)}
                 </button>
               ))}
             </div>
             <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label (optional)"
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none" />
+              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden" />
             {type === 'transfer' && (
               <>
                 <AccountSelect accounts={accounts || []} value={accountId} onChange={setAccountId} />
@@ -71,16 +71,16 @@ const TemplatesModal = ({ isOpen, onClose, templates, allTags, accounts, feature
               </>
             )}
             <select value={tag} onChange={(e) => setTag(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none">
+              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden">
               <option value="">Select category…</option>
               {typeTags.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
             </select>
             <input type="number" value={amount} onChange={(e) => setAmt(e.target.value)} placeholder="Amount (MMK)"
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none" />
+              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden" />
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Note (optional)"
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none" />
+              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden" />
             <button onClick={handleAdd} disabled={!tag || !amount || (type === 'transfer' && (!toAccountId || toAccountId === accountId))}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-medium disabled:opacity-40">
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-medium disabled:opacity-40">
               <PlusIcon className="w-4 h-4" /> Save Template
             </button>
           </div>

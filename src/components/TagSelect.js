@@ -51,7 +51,7 @@ const TagSelect = ({ tags, value, onChange, placeholder }) => {
           {/* Sheet */}
           <div className="relative bg-white dark:bg-gray-900 rounded-2xl flex flex-col w-full max-w-sm max-h-[72vh]">
             {/* Header */}
-            <div className="flex items-center justify-between px-4 pt-4 pb-3 flex-shrink-0">
+            <div className="flex items-center justify-between px-4 pt-4 pb-3 shrink-0">
               <h3 className="text-base font-semibold text-gray-800 dark:text-white">{t('form.selectTag')}</h3>
               <button
                 onClick={() => setOpen(false)}
@@ -76,14 +76,14 @@ const TagSelect = ({ tags, value, onChange, placeholder }) => {
                         type="button"
                         onClick={() => handleSelect(t.name)}
                         className={`relative flex flex-col items-center gap-1 px-2 py-3 rounded-xl text-center transition-all ${c.bg} ${
-                          sel ? 'ring-2 ring-offset-1 ring-[var(--primary-500)] dark:ring-offset-gray-900 scale-95' : 'active:scale-95'
+                          sel ? 'ring-2 ring-offset-1 ring-(--primary-500) dark:ring-offset-gray-900 scale-95' : 'active:scale-95'
                         }`}
                       >
                         <span className={`w-2 h-2 rounded-full ${c.dot}`} />
                         <span className="text-xs font-medium leading-tight line-clamp-2">{t.name}</span>
                         {sel && (
                           <span className="absolute top-1 right-1">
-                            <CheckIcon className="w-3.5 h-3.5 text-[var(--primary-600)]" />
+                            <CheckIcon className="w-3.5 h-3.5 text-(--primary-600)" />
                           </span>
                         )}
                       </button>

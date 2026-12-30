@@ -54,7 +54,7 @@ const TagExpenseHeatmap = ({ transactions, filterYears }) => {
   const cellAlpha = (val) => (maxVal > 0 && val > 0 ? Math.max(0.12, val / maxVal) : 0);
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">
         Expense Heatmap by Category
       </p>
@@ -80,7 +80,7 @@ const TagExpenseHeatmap = ({ transactions, filterYears }) => {
                   return (
                     <td key={mk} className="py-1 text-center">
                       <div
-                        className="mx-auto w-8 h-7 rounded flex items-center justify-center font-medium"
+                        className="mx-auto w-8 h-7 rounded-sm flex items-center justify-center font-medium"
                         style={{ backgroundColor: alpha > 0 ? `rgba(239,68,68,${alpha * 0.85})` : 'transparent' }}
                         title={val > 0 ? `${tag} / ${fmtLabel(mk)}: ${Math.round(val).toLocaleString()}` : ''}
                       >
@@ -104,7 +104,7 @@ const TagExpenseHeatmap = ({ transactions, filterYears }) => {
         <span className="text-xs text-gray-400 dark:text-gray-500">Low</span>
         <div className="flex gap-0.5">
           {[0.12, 0.3, 0.5, 0.7, 0.85].map((a) => (
-            <div key={a} className="w-5 h-3 rounded-sm" style={{ backgroundColor: `rgba(239,68,68,${a})` }} />
+            <div key={a} className="w-5 h-3 rounded-xs" style={{ backgroundColor: `rgba(239,68,68,${a})` }} />
           ))}
         </div>
         <span className="text-xs text-gray-400 dark:text-gray-500">High</span>

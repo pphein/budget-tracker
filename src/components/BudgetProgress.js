@@ -8,7 +8,7 @@ const BudgetProgress = ({ expenseByTag, limits }) => {
   if (entries.length === 0) return null;
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm mb-3">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs mb-3">
       <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
         Budget Limits
       </h3>

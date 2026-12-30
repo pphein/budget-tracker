@@ -92,7 +92,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
   return (
     <div className="fixed inset-0 z-50 bg-gray-50 dark:bg-gray-950 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0">
+      <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shrink-0">
         <h2 className="text-base font-semibold text-gray-800 dark:text-white">Recurring Transactions</h2>
         <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
           <XMarkIcon className="w-5 h-5" />
@@ -103,7 +103,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
 
         {/* Add / Edit form */}
         {showing ? (
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm space-y-3">
+          <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs space-y-3">
             <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
               {editId != null ? 'Edit Recurring' : 'New Recurring'}
             </h3>
@@ -134,7 +134,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
               value={form.amount}
               onChange={(e) => set('amount', e.target.value)}
               placeholder="Amount"
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none"
+              className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden"
               min="0"
             />
 
@@ -146,7 +146,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
                   onClick={() => set('frequency', f.value)}
                   className={`flex-1 py-2 text-xs font-medium transition-colors ${
                     form.frequency === f.value
-                      ? 'bg-[var(--primary-500)] text-white'
+                      ? 'bg-(--primary-500) text-white'
                       : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
                   }`}
                 >
@@ -164,7 +164,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
                 type="date"
                 value={form.nextDate}
                 onChange={(e) => set('nextDate', e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none"
+                className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden"
               />
             </div>
 
@@ -174,7 +174,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
               value={form.notes}
               onChange={(e) => set('notes', e.target.value)}
               placeholder="Note (optional)"
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none"
+              className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden"
             />
 
             {/* Account */}
@@ -207,7 +207,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
               <button
                 onClick={handleSave}
                 disabled={!form.amount || !form.tag || (form.type === 'transfer' && (!form.toAccountId || form.toAccountId === form.accountId))}
-                className="flex-1 py-2.5 rounded-xl bg-[var(--primary-500)] disabled:opacity-40 text-white text-sm font-medium"
+                className="flex-1 py-2.5 rounded-xl bg-(--primary-500) disabled:opacity-40 text-white text-sm font-medium"
               >
                 {editId != null ? 'Update' : 'Add'}
               </button>
@@ -233,7 +233,7 @@ const RecurringModal = ({ isOpen, onClose, allTags, accounts, featureAccounts })
         {items.map((item) => (
           <div
             key={item.id}
-            className={`bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm flex gap-3 ${!item.active ? 'opacity-50' : ''}`}
+            className={`bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs flex gap-3 ${!item.active ? 'opacity-50' : ''}`}
           >
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">

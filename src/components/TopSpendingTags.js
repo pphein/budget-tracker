@@ -32,7 +32,7 @@ const TopSpendingTags = ({ transactions, allTags, filterYears, filterMonths }) =
   const max = items[0].amount;
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">
         Top Spending Categories
       </p>

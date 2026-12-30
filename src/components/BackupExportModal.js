@@ -95,7 +95,7 @@ const BackupExportModal = ({ isOpen, onClose, onExported }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-100 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800">
@@ -115,7 +115,7 @@ const BackupExportModal = ({ isOpen, onClose, onExported }) => {
             </div>
             <button
               onClick={handleDownload}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-semibold"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-semibold"
             >
               <ArrowDownTrayIcon className="w-4 h-4" /> Download
             </button>
@@ -152,7 +152,7 @@ const BackupExportModal = ({ isOpen, onClose, onExported }) => {
                 value={input}
                 onChange={(e) => { setInput(e.target.value); setError(''); }}
                 placeholder={step === 'enter' ? 'Backup password' : 'Confirm password'}
-                className="w-full px-3 py-2.5 pr-10 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none focus:border-[var(--primary-400)]"
+                className="w-full px-3 py-2.5 pr-10 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-hidden focus:border-(--primary-400)"
               />
               <button
                 type="button"
@@ -168,7 +168,7 @@ const BackupExportModal = ({ isOpen, onClose, onExported }) => {
             <button
               type="submit"
               disabled={busy || !input}
-              className="w-full py-3 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-semibold disabled:opacity-40"
+              className="w-full py-3 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-semibold disabled:opacity-40"
             >
               {busy ? 'Encrypting…' : step === 'enter' ? 'Continue' : 'Encrypt & Continue'}
             </button>

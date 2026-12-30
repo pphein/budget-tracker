@@ -27,7 +27,7 @@ const DayDetailModal = ({ year, month, day, records, onClose }) => {
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl max-h-[85vh] flex flex-col">
-        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 shrink-0">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">{dateLabel}</h2>
           <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
@@ -156,7 +156,7 @@ const MonthCalendar = ({ year, month, transactions }) => {
               type="button"
               title={tip(day)}
               onClick={() => setSelectedDay(day)}
-              className={`aspect-square flex items-center justify-center rounded-lg text-xs font-medium transition-colors cursor-pointer ${getDayStyle(day)} ${today ? 'ring-2 ring-[var(--primary-500)]' : ''}`}
+              className={`aspect-square flex items-center justify-center rounded-lg text-xs font-medium transition-colors cursor-pointer ${getDayStyle(day)} ${today ? 'ring-2 ring-(--primary-500)' : ''}`}
             >
               <span className={today ? 'font-bold' : ''}>{day}</span>
             </button>
@@ -172,7 +172,7 @@ const MonthCalendar = ({ year, month, transactions }) => {
           { color: 'bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700', label: 'No activity' },
         ].map(({ color, label }) => (
           <div key={label} className="flex items-center gap-1.5">
-            <div className={`w-3 h-3 rounded ${color}`} />
+            <div className={`w-3 h-3 rounded-sm ${color}`} />
             <span className="text-xs text-gray-400 dark:text-gray-500">{label}</span>
           </div>
         ))}
@@ -215,7 +215,7 @@ const CashFlowCalendar = ({ transactions, filterYears, filterMonths }) => {
   const active = monthKeys.find((k) => keyOf(k) === activeKey) || monthKeys[monthKeys.length - 1];
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
       <div className="flex items-center justify-between mb-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
           Cash Flow

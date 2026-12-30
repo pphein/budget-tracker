@@ -23,7 +23,7 @@ const TrashModal = ({ isOpen, onClose, trashedTransactions, onRestore, onPurge }
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl max-h-[85vh] flex flex-col">
-        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 shrink-0">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">{t('trash.title')}</h2>
           <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
@@ -50,7 +50,7 @@ const TrashModal = ({ isOpen, onClose, trashedTransactions, onRestore, onPurge }
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => onRestore(tx.id)}
-                      className="p-2.5 text-[var(--primary-500)] hover:bg-[var(--primary-50)] dark:hover:bg-gray-700 rounded-lg"
+                      className="p-2.5 text-(--primary-500) hover:bg-(--primary-50) dark:hover:bg-gray-700 rounded-lg"
                       title={t('trash.restore')}
                       aria-label={t('trash.restore')}
                     >

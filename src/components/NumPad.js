@@ -84,7 +84,7 @@ const NumPad = ({ value, onChange, placeholder = 'Amount' }) => {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="w-full py-3 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white font-semibold text-sm transition-colors"
+                className="w-full py-3 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white font-semibold text-sm transition-colors"
               >
                 Done
               </button>

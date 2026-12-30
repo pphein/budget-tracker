@@ -36,9 +36,9 @@ const TagTrendChart = ({ transactions, allTags }) => {
   if (expenseTags.length === 0) return null;
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm mb-3">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs mb-3">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)]">
+        <h3 className="text-sm font-semibold text-(--primary-600) dark:text-(--primary-400)">
           Category Trend (12 months)
         </h3>
         <Dropdown
@@ -48,7 +48,7 @@ const TagTrendChart = ({ transactions, allTags }) => {
           options={expenseTags.map((t) => ({
             value: t.name,
             label: t.name,
-            icon: <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${getTagColorClasses(t.colorIndex).dot}`} />,
+            icon: <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${getTagColorClasses(t.colorIndex).dot}`} />,
           }))}
           triggerClassName="flex items-center gap-1.5 text-xs px-2 py-1 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 max-w-[130px]"
           renderTrigger={(selected) => (

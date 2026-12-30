@@ -42,7 +42,7 @@ const AccountSelect = ({ accounts, value, onChange, placeholder }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <div className="relative bg-white dark:bg-gray-900 rounded-2xl flex flex-col w-full max-w-sm max-h-[72vh]">
-            <div className="flex items-center justify-between px-4 pt-4 pb-3 flex-shrink-0">
+            <div className="flex items-center justify-between px-4 pt-4 pb-3 shrink-0">
               <h3 className="text-base font-semibold text-gray-800 dark:text-white">{t('form.selectAccount')}</h3>
               <button onClick={() => setOpen(false)} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
                 <XMarkIcon className="w-5 h-5" />
@@ -58,14 +58,14 @@ const AccountSelect = ({ accounts, value, onChange, placeholder }) => {
                     type="button"
                     onClick={() => handleSelect(a.id)}
                     className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition-all ${c.bg} ${
-                      sel ? 'ring-2 ring-offset-1 ring-[var(--primary-500)] dark:ring-offset-gray-900' : ''
+                      sel ? 'ring-2 ring-offset-1 ring-(--primary-500) dark:ring-offset-gray-900' : ''
                     }`}
                   >
                     <span className="flex items-center gap-2 text-sm font-medium">
                       <span className={`w-2 h-2 rounded-full ${c.dot}`} />
                       {a.name}
                     </span>
-                    {sel && <CheckIcon className="w-4 h-4 text-[var(--primary-600)]" />}
+                    {sel && <CheckIcon className="w-4 h-4 text-(--primary-600)" />}
                   </button>
                 );
               })}

@@ -14,7 +14,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 const TABS = [
   { id: 'income',  labelKey: 'tab.income',  Icon: ArrowUpCircleIcon,   ActiveIcon: ArrowUpSolid,   color: 'text-green-500' },
   { id: 'expense', labelKey: 'tab.expense', Icon: ArrowDownCircleIcon, ActiveIcon: ArrowDownSolid, color: 'text-red-500'   },
-  { id: 'balance', labelKey: 'tab.balance', Icon: ScaleIcon,           ActiveIcon: ScaleSolid,     color: 'text-[var(--primary-500)]' },
+  { id: 'balance', labelKey: 'tab.balance', Icon: ScaleIcon,           ActiveIcon: ScaleSolid,     color: 'text-(--primary-500)' },
 ];
 
 const BottomNav = ({ activeTab, onChange }) => {

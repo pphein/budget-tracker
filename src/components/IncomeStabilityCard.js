@@ -13,7 +13,7 @@ const IncomeStabilityCard = ({ transactions }) => {
   const { monthly, avg, max, flags, trend, last } = data;
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
       <div className="flex items-center justify-between mb-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
           Income Stability (6 mo)

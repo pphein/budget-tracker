@@ -35,7 +35,7 @@ const PinPad = ({ digits, onKey, shake, error, title, subtitle, disabled }) => {
           key={i}
           className={`w-4 h-4 rounded-full transition-all duration-150 ${
             i < digits.length
-              ? 'bg-[var(--primary-400)] scale-110'
+              ? 'bg-(--primary-400) scale-110'
               : 'border-2 border-gray-600'
           }`}
         />
@@ -50,7 +50,7 @@ const PinPad = ({ digits, onKey, shake, error, title, subtitle, disabled }) => {
     {/* Numpad */}
     <div className="grid grid-cols-3 gap-3 w-64">
       {KEYS.map((key, i) => {
-        if (key === '') return <div key={i} />;
+        if (key === '') return <div key="blank" />;
         return (
           <button
             key={key}

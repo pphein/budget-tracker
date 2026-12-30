@@ -75,8 +75,8 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
   if (!isOpen || !transaction) return null;
 
   return (
-    // z-[45] keeps edit modal below NumPad/TagSelect overlays at z-50
-    <div className="fixed inset-0 z-[45] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    // z-45 keeps edit modal below NumPad/TagSelect overlays at z-50
+    <div className="fixed inset-0 z-45 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
@@ -138,7 +138,7 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional note"
-              className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500"
+              className="w-full px-3 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden placeholder-gray-400 dark:placeholder-gray-500"
             />
           </div>
 
@@ -149,7 +149,7 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
                 type="checkbox"
                 checked={cleared}
                 onChange={(e) => setCleared(e.target.checked)}
-                className="w-4 h-4 rounded accent-[var(--primary-500)]"
+                className="w-4 h-4 rounded-sm accent-(--primary-500)"
               />
               <span className="text-sm text-gray-700 dark:text-gray-200">Cleared (reconciled with bank)</span>
             </label>
@@ -163,7 +163,7 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
                 hasAttachment={!!attachment}
                 onCamera={() => attachInputRef.current?.click()}
                 onGallery={() => galleryInputRef.current?.click()}
-                triggerClassName={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${attachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}
+                triggerClassName={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${attachment ? 'border-(--primary-500) text-(--primary-500)' : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}
                 renderTrigger={() => (
                   <>
                     <CameraIcon className="w-4 h-4" />
@@ -206,7 +206,7 @@ const EditTransactionModal = ({ isOpen, onClose, onSave, transaction, tags, acco
           </button>
           <button
             onClick={handleSave}
-            className="flex-1 py-2.5 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-medium transition-colors"
+            className="flex-1 py-2.5 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-medium transition-colors"
           >
             Save
           </button>

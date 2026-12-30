@@ -69,7 +69,7 @@ const GoldPriceChart = () => {
 
   return (
     <div className="px-2 sm:px-4 max-w-6xl mx-auto mt-2">
-      <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+      <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
 
         {/* Header */}
         <div className="flex items-center justify-between mb-3">
@@ -78,7 +78,7 @@ const GoldPriceChart = () => {
               🪙 Gold Price (USD / oz)
             </span>
             {loading && (
-              <ArrowPathIcon className="w-4 h-4 text-gray-400 animate-spin flex-shrink-0" />
+              <ArrowPathIcon className="w-4 h-4 text-gray-400 animate-spin shrink-0" />
             )}
           </div>
 

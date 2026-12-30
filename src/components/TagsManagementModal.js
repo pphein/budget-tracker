@@ -12,7 +12,7 @@ const ColorSwatchPicker = ({ value, onChange }) => (
         onClick={() => onChange(i)}
         aria-label={`Color ${i + 1}`}
         className={`w-6 h-6 rounded-full ${c.dot} ${
-          value === i ? 'ring-2 ring-offset-1 ring-[var(--primary-500)] dark:ring-offset-gray-900' : ''
+          value === i ? 'ring-2 ring-offset-1 ring-(--primary-500) dark:ring-offset-gray-900' : ''
         }`}
       />
     ))}
@@ -74,7 +74,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
         <div className="flex items-center gap-1">
           <button
             onClick={onSync}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-tint text-[var(--primary-600)] dark:text-[var(--primary-400)] text-xs font-medium hover:bg-[var(--primary-100)] dark:hover:bg-[var(--primary-800)]"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-tint text-(--primary-600) dark:text-(--primary-400) text-xs font-medium hover:bg-(--primary-100) dark:hover:bg-(--primary-800)"
             title="Sync default categories"
           >
             <ArrowPathIcon className="w-3.5 h-3.5" />
@@ -94,7 +94,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
             onClick={() => { setTabType(type); setError(''); setEditingId(null); }}
             className={`flex-1 py-2.5 text-sm font-medium capitalize transition-colors ${
               tabType === type
-                ? 'border-b-2 text-[var(--primary-500)]'
+                ? 'border-b-2 text-(--primary-500)'
                 : 'text-gray-500 dark:text-gray-400'
             }`}
             style={tabType === type ? { borderBottomColor: 'var(--primary-500)' } : {}}
@@ -115,7 +115,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
           const colors = getTagColorClasses(tag.colorIndex);
           return (
             <div key={tag.id} className="flex items-center gap-2 p-3 rounded-xl bg-gray-50 dark:bg-gray-800">
-              <span className={`w-3 h-3 rounded-full flex-shrink-0 ${colors.dot}`} />
+              <span className={`w-3 h-3 rounded-full shrink-0 ${colors.dot}`} />
               {editingId === tag.id ? (
                 <div className="flex-1 flex flex-col gap-2">
                   <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
                   <span className={`flex-1 text-sm px-2 py-0.5 rounded-full font-medium ${colors.bg}`}>
                     {tag.name}
                   </span>
-                  <button onClick={() => startEdit(tag)} className="p-1 text-[var(--primary-400)] hover:text-[var(--primary-500)]">
+                  <button onClick={() => startEdit(tag)} className="p-1 text-(--primary-400) hover:text-(--primary-500)">
                     <PencilIcon className="w-4 h-4" />
                   </button>
                   <button onClick={() => onDelete(tag.id)} className="p-1 text-red-400 hover:text-red-500">
@@ -167,7 +167,7 @@ const TagsManagementModal = ({ isOpen, onClose, allTags, onAdd, onDelete, onEdit
           />
           <button
             onClick={handleAdd}
-            className="px-4 py-2 bg-[var(--primary-500)] text-white rounded-lg text-sm font-medium hover:bg-[var(--primary-600)]"
+            className="px-4 py-2 bg-(--primary-500) text-white rounded-lg text-sm font-medium hover:bg-(--primary-600)"
           >
             Add
           </button>

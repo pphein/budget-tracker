@@ -10,12 +10,12 @@ const NetWorthCard = ({ accounts, transactions, assets, debts, goldPrices, onMan
     calcNetWorth({ accounts, transactions, assets, debts, goldPrices });
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm mb-3">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs mb-3">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)]">
+        <h3 className="text-sm font-semibold text-(--primary-600) dark:text-(--primary-400)">
           {t('networth.title')}
         </h3>
-        <button onClick={onManage} className="text-xs text-[var(--primary-500)] font-medium">
+        <button onClick={onManage} className="text-xs text-(--primary-500) font-medium">
           {t('common.manage')}
         </button>
       </div>

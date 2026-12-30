@@ -18,7 +18,7 @@ const TaxCard = ({ monthlyIncome, country }) => {
   const monthLabel = new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
@@ -30,7 +30,7 @@ const TaxCard = ({ monthlyIncome, country }) => {
         </div>
         <button
           onClick={() => setShowBreakdown((v) => !v)}
-          className="flex items-center gap-1 text-xs font-medium text-[var(--primary-500)] px-2 py-1 rounded-lg active:bg-gray-100 dark:active:bg-gray-800"
+          className="flex items-center gap-1 text-xs font-medium text-(--primary-500) px-2 py-1 rounded-lg active:bg-gray-100 dark:active:bg-gray-800"
         >
           {showBreakdown ? 'Hide' : 'Details'}
           {showBreakdown

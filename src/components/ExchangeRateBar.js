@@ -40,7 +40,7 @@ const ExchangeRateBar = ({ rates, updatedAt, loading }) => {
         {loading && !rates ? (
           <div className="flex gap-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-5 w-20 bg-blue-100 dark:bg-blue-800/40 rounded animate-pulse" />
+              <div key={i} className="h-5 w-20 bg-blue-100 dark:bg-blue-800/40 rounded-sm animate-pulse" />
             ))}
           </div>
         ) : (
@@ -50,7 +50,7 @@ const ExchangeRateBar = ({ rates, updatedAt, loading }) => {
               const rate = rates?.[code];
               if (!rate) return null;
               return (
-                <span key={code} className="flex items-baseline gap-1 flex-shrink-0">
+                <span key={code} className="flex items-baseline gap-1 shrink-0">
                   <span className="text-sm">{flag}</span>
                   <span className="text-sm font-bold text-blue-800 dark:text-blue-200">
                     {fmt(rate, decimals)}

@@ -113,7 +113,7 @@ const CSVImportModal = ({ isOpen, onClose, allTags, accounts, featureAccounts, o
     <div>
       <label className="text-xs text-gray-400 dark:text-gray-500">{label}</label>
       <select value={value} onChange={(e) => onChange(e.target.value)}
-        className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none">
+        className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-hidden">
         <option value="">— skip —</option>
         {headers.map((h, i) => <option key={i} value={h}>{h}</option>)}
       </select>
@@ -124,7 +124,7 @@ const CSVImportModal = ({ isOpen, onClose, allTags, accounts, featureAccounts, o
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 shrink-0">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">Import CSV</h2>
           <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
@@ -133,7 +133,7 @@ const CSVImportModal = ({ isOpen, onClose, allTags, accounts, featureAccounts, o
 
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
           {/* File picker */}
-          <label className="flex flex-col items-center gap-2 px-4 py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl cursor-pointer hover:border-[var(--primary-400)]">
+          <label className="flex flex-col items-center gap-2 px-4 py-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl cursor-pointer hover:border-(--primary-400)">
             <ArrowUpTrayIcon className="w-8 h-8 text-gray-400" />
             <span className="text-sm text-gray-500 dark:text-gray-400">Tap to select a CSV file</span>
             <input type="file" accept=".csv,text/csv" className="hidden" onChange={handleFile} />
@@ -168,7 +168,7 @@ const CSVImportModal = ({ isOpen, onClose, allTags, accounts, featureAccounts, o
                   <div>
                     <label className="text-xs text-gray-400">Default type</label>
                     <select value={defType} onChange={(e) => setDefType(e.target.value)}
-                      className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none">
+                      className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-hidden">
                       <option value="expense">Expense</option>
                       <option value="income">Income</option>
                       {canTransfer && <option value="transfer">Transfer</option>}
@@ -177,7 +177,7 @@ const CSVImportModal = ({ isOpen, onClose, allTags, accounts, featureAccounts, o
                   <div>
                     <label className="text-xs text-gray-400">Default category</label>
                     <select value={defTag} onChange={(e) => setDefTag(e.target.value)}
-                      className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none">
+                      className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-hidden">
                       <option value="">Select…</option>
                       {allTags.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
                     </select>
@@ -187,14 +187,14 @@ const CSVImportModal = ({ isOpen, onClose, allTags, accounts, featureAccounts, o
                       <div>
                         <label className="text-xs text-gray-400">Default from account</label>
                         <select value={defFromAcct} onChange={(e) => setDefFromAcct(e.target.value)}
-                          className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none">
+                          className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-hidden">
                           {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                         </select>
                       </div>
                       <div>
                         <label className="text-xs text-gray-400">Default to account</label>
                         <select value={defToAcct} onChange={(e) => setDefToAcct(e.target.value)}
-                          className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-none">
+                          className="w-full mt-0.5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:outline-hidden">
                           <option value="">Select…</option>
                           {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                         </select>
@@ -234,7 +234,7 @@ const CSVImportModal = ({ isOpen, onClose, allTags, accounts, featureAccounts, o
               <button
                 onClick={handleImport}
                 disabled={!colAmt || importing}
-                className="w-full py-3 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-semibold disabled:opacity-40"
+                className="w-full py-3 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-semibold disabled:opacity-40"
               >
                 {importing ? 'Importing…' : `Import ${rows.length} rows`}
               </button>

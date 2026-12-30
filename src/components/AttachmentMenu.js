@@ -32,7 +32,7 @@ const AttachmentMenu = ({
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={triggerClassName ?? `p-2 rounded-lg border flex-shrink-0 ${hasAttachment ? 'border-[var(--primary-500)] text-[var(--primary-500)]' : 'border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500'}`}
+        className={triggerClassName ?? `p-2 rounded-lg border shrink-0 ${hasAttachment ? 'border-(--primary-500) text-(--primary-500)' : 'border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500'}`}
       >
         {renderTrigger ? renderTrigger() : <PaperClipIcon className={iconClassName} />}
       </button>
@@ -48,7 +48,7 @@ const AttachmentMenu = ({
             onClick={() => choose(onCamera)}
             className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm whitespace-nowrap text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
           >
-            <CameraIcon className="w-4 h-4 flex-shrink-0" />
+            <CameraIcon className="w-4 h-4 shrink-0" />
             Camera
           </button>
           <button
@@ -57,7 +57,7 @@ const AttachmentMenu = ({
             onClick={() => choose(onGallery)}
             className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm whitespace-nowrap text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
           >
-            <PhotoIcon className="w-4 h-4 flex-shrink-0" />
+            <PhotoIcon className="w-4 h-4 shrink-0" />
             Gallery
           </button>
         </div>

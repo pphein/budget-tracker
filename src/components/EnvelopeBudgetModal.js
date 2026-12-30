@@ -30,7 +30,7 @@ const EnvelopeBudgetModal = ({ isOpen, onClose, expenseTags, monthKey, income, o
   return (
     <div className="fixed inset-0 z-50 bg-gray-50 dark:bg-gray-950 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0">
+      <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shrink-0">
         <div>
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">Envelope Budgeting</h2>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Allocate {monthKey}'s income across categories</p>
@@ -66,7 +66,7 @@ const EnvelopeBudgetModal = ({ isOpen, onClose, expenseTags, monthKey, income, o
             {expenseTags.map((tag) => (
               <div
                 key={tag.id}
-                className="flex items-center gap-3 bg-white dark:bg-gray-900 rounded-xl px-4 py-3 shadow-sm"
+                className="flex items-center gap-3 bg-white dark:bg-gray-900 rounded-xl px-4 py-3 shadow-xs"
               >
                 <span className="flex-1 text-sm text-gray-700 dark:text-gray-200">{tag.name}</span>
                 <input
@@ -75,7 +75,7 @@ const EnvelopeBudgetModal = ({ isOpen, onClose, expenseTags, monthKey, income, o
                   defaultValue={monthAllocations[tag.name] || ''}
                   key={`${tag.name}-${monthKey}-${isOpen}`}
                   onBlur={(e) => handleBlur(tag.name, e.target.value)}
-                  className="w-32 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none text-right"
+                  className="w-32 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden text-right"
                   min="0"
                 />
               </div>

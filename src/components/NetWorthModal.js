@@ -34,7 +34,7 @@ const NetWorthModal = ({ isOpen, onClose, assets, goldPrices, onAdd, onDelete })
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl max-h-[85vh] flex flex-col">
-        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100 dark:border-gray-800 shrink-0">
           <h2 className="text-base font-semibold text-gray-800 dark:text-white">{t('networth.title')}</h2>
           <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
             <XMarkIcon className="w-5 h-5" />
@@ -48,7 +48,7 @@ const NetWorthModal = ({ isOpen, onClose, assets, goldPrices, onAdd, onDelete })
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t('networth.namePlaceholder')}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none"
+              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden"
             />
             <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
               {TYPES.map((t) => (
@@ -56,7 +56,7 @@ const NetWorthModal = ({ isOpen, onClose, assets, goldPrices, onAdd, onDelete })
                   key={t.value}
                   onClick={() => setType(t.value)}
                   className={`flex-1 py-2 text-xs font-medium transition-colors ${
-                    type === t.value ? 'bg-[var(--primary-500)] text-white' : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
+                    type === t.value ? 'bg-(--primary-500) text-white' : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
                   }`}
                 >
                   {t.label}
@@ -68,7 +68,7 @@ const NetWorthModal = ({ isOpen, onClose, assets, goldPrices, onAdd, onDelete })
               value={value}
               onChange={(e) => setValue(e.target.value)}
               placeholder={type === 'gold' ? t('networth.weightPlaceholder') : t('networth.valuePlaceholder')}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none"
+              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden"
             />
             {type === 'gold' && !goldPrices?.myanmarPrice && (
               <p className="text-xs text-amber-500">Set a Myanmar gold price in Settings to value this asset.</p>
@@ -76,7 +76,7 @@ const NetWorthModal = ({ isOpen, onClose, assets, goldPrices, onAdd, onDelete })
             <button
               onClick={handleAdd}
               disabled={!name || !value}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-medium disabled:opacity-40"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-medium disabled:opacity-40"
             >
               <PlusIcon className="w-4 h-4" /> {t('networth.addAsset')}
             </button>

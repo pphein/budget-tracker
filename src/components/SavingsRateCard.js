@@ -19,7 +19,7 @@ const SavingsRateCard = ({ transactions, filterYears, filterMonths }) => {
                  :              'Spending exceeds income';
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm flex-1">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs flex-1">
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
           Savings Rate

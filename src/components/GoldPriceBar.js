@@ -32,7 +32,7 @@ const GoldPriceBar = ({ worldPrice, myanmarPrice, updatedAt }) => {
           )}
         </div>
         {dateLabel && (
-          <span className="text-xs text-yellow-500 dark:text-yellow-600 flex-shrink-0">{dateLabel}</span>
+          <span className="text-xs text-yellow-500 dark:text-yellow-600 shrink-0">{dateLabel}</span>
         )}
       </div>
     </div>

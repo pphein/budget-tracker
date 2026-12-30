@@ -34,20 +34,20 @@ const RecurringVsOneOff = ({ transactions, filterYears, filterMonths }) => {
   const { fixed, variable, fixedPct } = data;
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">
         Fixed vs Variable Expenses
       </p>
       <div className="flex h-3 rounded-full overflow-hidden mb-3">
         <div
-          className="bg-[var(--primary-400)] transition-all duration-500"
+          className="bg-(--primary-400) transition-all duration-500"
           style={{ width: `${fixedPct}%` }}
         />
         <div className="bg-orange-400 flex-1" />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-sm bg-[var(--primary-400)] flex-shrink-0" />
+          <div className="w-3 h-3 rounded-xs bg-(--primary-400) shrink-0" />
           <div>
             <p className="text-xs text-gray-400 dark:text-gray-500">Fixed (recurring)</p>
             <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
@@ -56,7 +56,7 @@ const RecurringVsOneOff = ({ transactions, filterYears, filterMonths }) => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-sm bg-orange-400 flex-shrink-0" />
+          <div className="w-3 h-3 rounded-xs bg-orange-400 shrink-0" />
           <div>
             <p className="text-xs text-gray-400 dark:text-gray-500">Variable</p>
             <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">

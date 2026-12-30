@@ -6,8 +6,8 @@ import { buildTxnsQrPayload, QR_MAX_BYTES } from '../utils/qrShare';
 const SortIcon = ({ column, sortKey, sortDir }) => {
   if (sortKey !== column) return <ChevronUpIcon className="w-3 h-3 inline ml-1 opacity-30" />;
   return sortDir === 'asc'
-    ? <ChevronUpIcon className="w-3 h-3 inline ml-1 text-[var(--primary-500)]" />
-    : <ChevronDownIcon className="w-3 h-3 inline ml-1 text-[var(--primary-500)]" />;
+    ? <ChevronUpIcon className="w-3 h-3 inline ml-1 text-(--primary-500)" />
+    : <ChevronDownIcon className="w-3 h-3 inline ml-1 text-(--primary-500)" />;
 };
 
 const intlFmt = new Intl.NumberFormat();
@@ -200,16 +200,16 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
                           checked={selectedIds.has(record.id)}
                           onChange={() => toggleSelected(record.id)}
                           onClick={(e) => e.stopPropagation()}
-                          className="w-4 h-4 rounded accent-[var(--primary-500)] flex-shrink-0"
+                          className="w-4 h-4 rounded-sm accent-(--primary-500) shrink-0"
                         />
                       )}
-                      {isAnomaly && <ExclamationTriangleIcon className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" title="Unusually large amount" />}
+                      {isAnomaly && <ExclamationTriangleIcon className="w-3.5 h-3.5 text-amber-500 shrink-0" title="Unusually large amount" />}
                       {featureReconciliation && record.cleared && (
-                        <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" title="Cleared" />
+                        <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-500 shrink-0" title="Cleared" />
                       )}
                       {color ? (
                         <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${color.bg}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${color.dot}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${color.dot}`} />
                           {record.tag}
                         </span>
                       ) : (
@@ -230,13 +230,13 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
                   <td className="hidden sm:table-cell border border-gray-300 dark:border-gray-600 px-3 py-2">
                     <div className="flex gap-1 justify-center">
                       <button
-                        className="bg-[var(--primary-500)] hover:bg-[var(--primary-600)] text-white px-2 py-1 rounded text-xs"
+                        className="bg-(--primary-500) hover:bg-(--primary-600) text-white px-2 py-1 rounded-sm text-xs"
                         onClick={(e) => { e.stopPropagation(); handleEditTransaction(record); }}
                       >
                         Edit
                       </button>
                       <button
-                        className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"
+                        className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded-sm text-xs"
                         onClick={(e) => { e.stopPropagation(); handleDeleteTransaction(record); }}
                       >
                         Del
@@ -257,13 +257,13 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
                 <div className="flex gap-1 justify-center">
                   <button
                     onClick={exportToExcel}
-                    className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-xs font-medium"
+                    className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-sm text-xs font-medium"
                   >
                     Export
                   </button>
                   <button
                     onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
-                    className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded text-xs font-medium"
+                    className="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded-sm text-xs font-medium"
                   >
                     {selectMode ? 'Cancel' : 'Select'}
                   </button>
@@ -318,14 +318,14 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
             <div className="px-4 pb-4 space-y-2">
               {anomalyIds.has(activeRecord?.id) && (
                 <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 rounded-xl">
-                  <ExclamationTriangleIcon className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                  <ExclamationTriangleIcon className="w-4 h-4 text-amber-500 shrink-0" />
                   <p className="text-xs text-amber-700 dark:text-amber-400">Unusually large for this category</p>
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-3">
                 {activeColor ? (
                   <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-medium ${activeColor.bg}`}>
-                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${activeColor.dot}`} />
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${activeColor.dot}`} />
                     {activeRecord.tag}
                   </span>
                 ) : (
@@ -368,7 +368,7 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
             <div className={`px-4 pb-8 grid gap-3 ${featureReconciliation ? 'grid-cols-3' : 'grid-cols-2'}`}>
               <button
                 onClick={() => { setActiveRecord(null); handleEditTransaction(activeRecord); }}
-                className="flex items-center justify-center gap-2 py-3 rounded-xl bg-[var(--primary-500)] hover:bg-[var(--primary-600)] text-white text-sm font-medium transition-colors"
+                className="flex items-center justify-center gap-2 py-3 rounded-xl bg-(--primary-500) hover:bg-(--primary-600) text-white text-sm font-medium transition-colors"
               >
                 <PencilIcon className="w-4 h-4" />
                 Edit
@@ -419,7 +419,7 @@ const RecordList = ({ type, records, allTags, handleDeleteTransaction, handleEdi
             <button
               onClick={() => { onShareSelected?.(selectedRecords); exitSelectMode(); }}
               disabled={sharePayload?.tooLarge}
-              className="flex-1 py-2.5 rounded-xl bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-medium disabled:opacity-40"
+              className="flex-1 py-2.5 rounded-xl bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-medium disabled:opacity-40"
             >
               Share via QR
             </button>

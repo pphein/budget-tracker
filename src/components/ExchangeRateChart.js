@@ -84,7 +84,7 @@ const ExchangeRateChart = () => {
 
   return (
     <div className="px-2 sm:px-4 max-w-6xl mx-auto mt-2">
-      <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
+      <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
 
         {/* Header */}
         <div className="flex items-center justify-between mb-3">
@@ -93,7 +93,7 @@ const ExchangeRateChart = () => {
               💵 1 USD =
             </span>
             {loading && (
-              <ArrowPathIcon className="w-4 h-4 text-gray-400 animate-spin flex-shrink-0" />
+              <ArrowPathIcon className="w-4 h-4 text-gray-400 animate-spin shrink-0" />
             )}
           </div>
 
@@ -125,7 +125,7 @@ const ExchangeRateChart = () => {
                 key={code}
                 onClick={() => toggleCurrency(code)}
                 style={selected ? { backgroundColor: color, borderColor: color } : {}}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium flex-shrink-0 transition-colors border ${
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium shrink-0 transition-colors border ${
                   selected
                     ? 'text-white border-transparent'
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-transparent active:bg-gray-200 dark:active:bg-gray-700'
@@ -199,7 +199,7 @@ const ExchangeRateChart = () => {
                 if (lo == null) return null;
                 return (
                   <div key={cur} className="flex items-center gap-2 text-xs">
-                    <span className="inline-block w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
+                    <span className="inline-block w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
                     <span className="text-gray-400 dark:text-gray-500">{info?.flag} {cur}</span>
                     <span className="text-gray-400 dark:text-gray-500">
                       Low: <span className="font-medium text-emerald-600 dark:text-emerald-400">{fmtFull(lo)}</span>

@@ -44,8 +44,8 @@ const SpendingInsights = ({ transactions }) => {
   if (thisExp.length === 0 && thisInc.length === 0) return null;
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm mb-3">
-      <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)] mb-3">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs mb-3">
+      <h3 className="text-sm font-semibold text-(--primary-600) dark:text-(--primary-400) mb-3">
         Spending Insights · {monthLabel(cy, cm)}
       </h3>
 
@@ -90,7 +90,7 @@ const SpendingInsights = ({ transactions }) => {
         {savings !== null && (
           <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800 rounded-xl">
             <span className="text-xs text-gray-500 dark:text-gray-400">Savings rate</span>
-            <span className={`text-xs font-bold ${savings >= 0 ? 'text-[var(--primary-600)] dark:text-[var(--primary-400)]' : 'text-red-500'}`}>
+            <span className={`text-xs font-bold ${savings >= 0 ? 'text-(--primary-600) dark:text-(--primary-400)' : 'text-red-500'}`}>
               {savings.toFixed(1)}%
             </span>
           </div>

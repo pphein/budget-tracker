@@ -41,8 +41,8 @@ const CurrencyConverter = ({ rates }) => {
 
   return (
     <div className="px-2 sm:px-4 max-w-6xl mx-auto mt-2">
-      <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm">
-        <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)] mb-3">
+      <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs">
+        <h3 className="text-sm font-semibold text-(--primary-600) dark:text-(--primary-400) mb-3">
           Currency Converter
         </h3>
 
@@ -52,7 +52,7 @@ const CurrencyConverter = ({ rates }) => {
             type="number"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="w-20 min-w-0 px-1 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 focus:outline-none"
+            className="w-20 min-w-0 px-1 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 focus:outline-hidden"
             placeholder="1"
             min="0"
           />
@@ -61,7 +61,7 @@ const CurrencyConverter = ({ rates }) => {
           <select
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className="flex-1 min-w-0 px-1 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 focus:outline-none"
+            className="flex-1 min-w-0 px-1 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 focus:outline-hidden"
           >
             {available.map((c) => (
               <option key={c.code} value={c.code}>{c.flag} {c.code}</option>
@@ -72,7 +72,7 @@ const CurrencyConverter = ({ rates }) => {
           <button
             onClick={swap}
             aria-label="Swap currencies"
-            className="p-2.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 active:bg-gray-200 dark:active:bg-gray-700 flex-shrink-0"
+            className="p-2.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 active:bg-gray-200 dark:active:bg-gray-700 shrink-0"
           >
             <ArrowsRightLeftIcon className="w-4 h-4" />
           </button>
@@ -81,7 +81,7 @@ const CurrencyConverter = ({ rates }) => {
           <select
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            className="flex-1 min-w-0 px-1 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 focus:outline-none"
+            className="flex-1 min-w-0 px-1 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 focus:outline-hidden"
           >
             {available.map((c) => (
               <option key={c.code} value={c.code}>{c.flag} {c.code}</option>
@@ -94,7 +94,7 @@ const CurrencyConverter = ({ rates }) => {
             <p className="text-xs text-gray-400 dark:text-gray-500 mb-0.5">
               {amount} {from} =
             </p>
-            <p className="text-xl font-bold text-[var(--primary-700)] dark:text-[var(--primary-300)]">
+            <p className="text-xl font-bold text-(--primary-700) dark:text-(--primary-300)">
               {fmt(result, to)} <span className="text-sm font-medium">{to}</span>
             </p>
             <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">

@@ -32,12 +32,11 @@ const BudgetForecast = ({ transactions, filterYears, filterMonths, budgetLimits 
   if (!data) return null;
 
   const { income, expense, projected, daysInMonth, elapsed, totalLimit, remaining } = data;
-  console.log("Income", income)
   const overPace = totalLimit > 0 && projected > totalLimit;
   const dayPct   = daysInMonth > 0 ? (elapsed / daysInMonth) * 100 : 0;
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-sm flex-1">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 shadow-xs flex-1">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">
         Month Forecast — Day {elapsed}/{daysInMonth}
       </p>
@@ -48,7 +47,7 @@ const BudgetForecast = ({ transactions, filterYears, filterMonths, budgetLimits 
         </div>
         <div>
           <p className="text-xs text-gray-400 dark:text-gray-500 mb-0.5">Projected total</p>
-          <p className={`text-base font-bold ${overPace ? 'text-red-600 dark:text-red-400' : 'text-[var(--primary-600)] dark:text-[var(--primary-400)]'}`}>
+          <p className={`text-base font-bold ${overPace ? 'text-red-600 dark:text-red-400' : 'text-(--primary-600) dark:text-(--primary-400)'}`}>
             {fmt(projected)} {overPace && <span className="text-xs">⚠️</span>}
           </p>
         </div>
@@ -68,7 +67,7 @@ const BudgetForecast = ({ transactions, filterYears, filterMonths, budgetLimits 
       <div>
         <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">Month progress</p>
         <div className="h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
-          <div className="h-full bg-[var(--primary-400)] rounded-full transition-all duration-500" style={{ width: `${dayPct}%` }} />
+          <div className="h-full bg-(--primary-400) rounded-full transition-all duration-500" style={{ width: `${dayPct}%` }} />
         </div>
       </div>
     </div>

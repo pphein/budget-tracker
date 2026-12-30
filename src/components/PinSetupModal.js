@@ -114,7 +114,7 @@ const PinSetupModal = ({ isOpen, onClose, mode = 'setup', onSuccess }) => {
   const totalSteps = mode === 'change' ? 3 : 2;
 
   return (
-    <div className="fixed inset-0 z-[110] bg-gray-950 flex flex-col" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-110 bg-gray-950 flex flex-col" role="dialog" aria-modal="true">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
         <h2 className="text-base font-semibold text-white">
@@ -131,7 +131,7 @@ const PinSetupModal = ({ isOpen, onClose, mode = 'setup', onSuccess }) => {
           <div
             key={i}
             className={`h-1 flex-1 rounded-full transition-colors ${
-              i <= stepIndex[step] ? 'bg-[var(--primary-500)]' : 'bg-gray-800'
+              i <= stepIndex[step] ? 'bg-(--primary-500)' : 'bg-gray-800'
             }`}
           />
         ))}

@@ -21,7 +21,7 @@ const CustomTooltip = ({ active, payload, total }) => {
   if (!active || !payload?.length) return null;
   const { name, value } = payload[0];
   return (
-    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 shadow text-xs">
+    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg px-3 py-2 shadow-sm text-xs">
       <p className="font-medium text-gray-800 dark:text-gray-100">{name}</p>
       <p className="text-gray-500 dark:text-gray-400">
         {fmt(value)} ({fmtPct((value / total) * 100)})
@@ -53,7 +53,7 @@ const SpendingPieChart = ({ transactions, allTags, type = 'expense' }) => {
 
       <div className="flex gap-3 items-center">
         {/* Donut */}
-        <div className="w-36 h-36 flex-shrink-0">
+        <div className="w-36 h-36 shrink-0">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -84,11 +84,11 @@ const SpendingPieChart = ({ transactions, allTags, type = 'expense' }) => {
             return (
               <div key={entry.name} className="flex items-center gap-2">
                 <span
-                  className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
+                  className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: color }}
                 />
                 <span className="text-xs text-gray-600 dark:text-gray-300 truncate flex-1">{entry.name}</span>
-                <span className="text-xs font-medium text-gray-500 dark:text-gray-400 flex-shrink-0">
+                <span className="text-xs font-medium text-gray-500 dark:text-gray-400 shrink-0">
                   {fmtPct(pct)}
                 </span>
               </div>

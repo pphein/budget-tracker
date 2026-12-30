@@ -893,7 +893,7 @@ const App = () => {
 
       {/* ── Global year + month filter ── */}
       <div className="px-2 sm:px-4 max-w-6xl mx-auto mt-3">
-        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xs overflow-hidden">
           {/* Collapsed header — always visible */}
           <button
             onClick={() => setFilterOpen((o) => !o)}
@@ -929,7 +929,7 @@ const App = () => {
                       onClick={() => toggleYear(y)}
                       className={`py-2 rounded-lg text-xs font-medium transition-colors ${
                         filterYears.includes(y)
-                          ? 'bg-[var(--primary-500)] text-white'
+                          ? 'bg-(--primary-500) text-white'
                           : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 active:bg-gray-200 dark:active:bg-gray-600'
                       }`}
                     >
@@ -954,7 +954,7 @@ const App = () => {
                       onClick={() => toggleMonth(i + 1)}
                       className={`py-2 rounded-lg text-xs font-medium transition-colors ${
                         filterMonths.includes(i + 1)
-                          ? 'bg-[var(--primary-500)] text-white'
+                          ? 'bg-(--primary-500) text-white'
                           : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 active:bg-gray-200 dark:active:bg-gray-600'
                       }`}
                     >
@@ -1009,7 +1009,7 @@ const App = () => {
         {activeTab !== 'balance' && (
           <>
             {/* Transaction form */}
-            <div className="bg-white dark:bg-gray-900 rounded-xl px-3 pt-3 pb-2 mb-3 shadow-sm space-y-2">
+            <div className="bg-white dark:bg-gray-900 rounded-xl px-3 pt-3 pb-2 mb-3 shadow-xs space-y-2">
 
               {/* Quick-add: Templates (if enabled) + recent transactions */}
               {(() => {
@@ -1030,7 +1030,7 @@ const App = () => {
                         key={t._isTemplate ? `tpl-${t.id}` : `tx-${t.id}`}
                         type="button"
                         onClick={() => { setTag(t.tag); setAmount(String(t.amount)); if (t.notes) setNotes(t.notes); }}
-                        className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-left active:opacity-80 ${t._isTemplate ? 'bg-[var(--primary-50)] dark:bg-[var(--primary-900)]/30 border border-[var(--primary-200)] dark:border-[var(--primary-700)]' : 'bg-gray-100 dark:bg-gray-800'}`}
+                        className={`shrink-0 px-3 py-1.5 rounded-xl text-left active:opacity-80 ${t._isTemplate ? 'bg-(--primary-50) dark:bg-(--primary-900)/30 border border-(--primary-200) dark:border-(--primary-700)' : 'bg-gray-100 dark:bg-gray-800'}`}
                       >
                         <span className="block text-xs font-medium text-gray-700 dark:text-gray-200">{t._isTemplate ? t.label : t.tag}</span>
                         <span className="block text-xs text-gray-400 dark:text-gray-500">{new Intl.NumberFormat().format(t.amount)}</span>
@@ -1048,13 +1048,13 @@ const App = () => {
                     onChange={(e) => setQuickAddText(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleQuickAddParse(); } }}
                     placeholder={t('form.quickAddPlaceholder')}
-                    className="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500"
+                    className="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden placeholder-gray-400 dark:placeholder-gray-500"
                   />
                   <button
                     type="button"
                     onClick={handleQuickAddParse}
                     disabled={!quickAddText.trim()}
-                    className="px-3 py-2 rounded-lg bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-sm font-medium disabled:opacity-40"
+                    className="px-3 py-2 rounded-lg bg-(--primary-500) active:bg-(--primary-600) text-white text-sm font-medium disabled:opacity-40"
                   >
                     {t('form.quickAddFill')}
                   </button>
@@ -1071,7 +1071,7 @@ const App = () => {
               {/* Currency row — only when exchange rates are available */}
               {exchangeRates?.rates && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">Currency</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">Currency</span>
                   <Dropdown
                     value={txCurrency}
                     onChange={setTxCurrency}
@@ -1108,7 +1108,7 @@ const App = () => {
                 {/* Save */}
                 <button
                   onClick={handleAddTransaction}
-                  className={`px-4 py-2.5 rounded-lg text-white font-semibold text-sm flex-shrink-0 ${
+                  className={`px-4 py-2.5 rounded-lg text-white font-semibold text-sm shrink-0 ${
                     activeTab === 'income' ? 'bg-green-500 active:bg-green-600' : 'bg-red-500 active:bg-red-600'
                   }`}
                 >
@@ -1123,7 +1123,7 @@ const App = () => {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={t('form.note')}
-                  className="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500"
+                  className="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden placeholder-gray-400 dark:placeholder-gray-500"
                 />
                 <AttachmentMenu
                   hasAttachment={!!attachment}
@@ -1198,7 +1198,7 @@ const App = () => {
                       <select
                         value={row.tag}
                         onChange={(e) => setSplitRows((prev) => prev.map((r, j) => j === i ? { ...r, tag: e.target.value } : r))}
-                        className="flex-1 px-2 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none"
+                        className="flex-1 px-2 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden"
                       >
                         <option value="">Category…</option>
                         {tags.map((t) => <option key={t.id} value={t.name}>{t.name}</option>)}
@@ -1208,7 +1208,7 @@ const App = () => {
                         placeholder="Amount"
                         value={row.amount}
                         onChange={(e) => setSplitRows((prev) => prev.map((r, j) => j === i ? { ...r, amount: e.target.value } : r))}
-                        className="w-24 px-2 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none"
+                        className="w-24 px-2 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-hidden"
                       />
                       {splitRows.length > 2 && (
                         <button type="button" onClick={() => setSplitRows((prev) => prev.filter((_, j) => j !== i))} className="text-red-400 text-xs">✕</button>
@@ -1217,7 +1217,7 @@ const App = () => {
                   ))}
                   <div className="flex gap-2 justify-between items-center">
                     <button type="button" onClick={() => setSplitRows((prev) => [...prev, { tag: '', amount: '' }])}
-                      className="text-xs text-[var(--primary-500)] font-medium">+ Add row</button>
+                      className="text-xs text-(--primary-500) font-medium">+ Add row</button>
                     <span className="text-xs text-gray-400">
                       Total: {new Intl.NumberFormat().format(splitRows.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0))}
                     </span>
@@ -1241,7 +1241,7 @@ const App = () => {
                   )}
                   {featureSplit && (
                     <button onClick={() => setSplitMode((s) => !s)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium active:opacity-80 ${splitMode ? 'bg-[var(--primary-100)] dark:bg-[var(--primary-900)]/30 text-[var(--primary-600)] dark:text-[var(--primary-400)]' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'}`}>
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium active:opacity-80 ${splitMode ? 'bg-(--primary-100) dark:bg-(--primary-900)/30 text-(--primary-600) dark:text-(--primary-400)' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'}`}>
                       Split
                     </button>
                   )}
@@ -1287,7 +1287,7 @@ const App = () => {
                   )}
                   {featureReconciliation && (
                     <button onClick={() => setMarkCleared((c) => !c)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium active:opacity-80 ${markCleared ? 'bg-[var(--primary-100)] dark:bg-[var(--primary-900)]/30 text-[var(--primary-600)] dark:text-[var(--primary-400)]' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'}`}>
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium active:opacity-80 ${markCleared ? 'bg-(--primary-100) dark:bg-(--primary-900)/30 text-(--primary-600) dark:text-(--primary-400)' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'}`}>
                       Mark Cleared
                     </button>
                   )}
@@ -1327,20 +1327,20 @@ const App = () => {
             )}
 
             {/* Filter + records */}
-            <div className="bg-white dark:bg-gray-900 rounded-xl p-3 shadow-sm">
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-3 shadow-xs">
               {/* Search */}
               {featureSearchNotes && (
                 <div className="flex items-center gap-2 px-3 py-2 mb-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700">
-                  <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                  <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 shrink-0" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search category or note…"
-                    className="flex-1 bg-transparent text-sm text-gray-800 dark:text-gray-200 focus:outline-none placeholder-gray-400 dark:placeholder-gray-500"
+                    className="flex-1 bg-transparent text-sm text-gray-800 dark:text-gray-200 focus:outline-hidden placeholder-gray-400 dark:placeholder-gray-500"
                   />
                   {searchQuery && (
-                    <button onClick={() => setSearchQuery('')} className="text-gray-400 flex-shrink-0">
+                    <button onClick={() => setSearchQuery('')} className="text-gray-400 shrink-0">
                       <XMarkIcon className="w-4 h-4" />
                     </button>
                   )}
@@ -1392,12 +1392,12 @@ const App = () => {
           )}
 
           {featureAccounts && (
-            <div className="bg-white dark:bg-gray-900 rounded-xl p-3 shadow-sm mb-3">
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-3 shadow-xs mb-3">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-semibold text-[var(--primary-600)] dark:text-[var(--primary-400)]">{t('transfer.button')}</h3>
+                <h3 className="text-sm font-semibold text-(--primary-600) dark:text-(--primary-400)">{t('transfer.button')}</h3>
                 <button
                   onClick={() => { setEditingTransfer(null); setIsTransferOpen(true); }}
-                  className="px-2.5 py-1.5 rounded-lg bg-[var(--primary-500)] active:bg-[var(--primary-600)] text-white text-xs font-medium"
+                  className="px-2.5 py-1.5 rounded-lg bg-(--primary-500) active:bg-(--primary-600) text-white text-xs font-medium"
                 >
                   + {t('transfer.button')}
                 </button>
@@ -1412,7 +1412,7 @@ const App = () => {
                         setEditingTransfer({ tag: tpl.tag, amount: tpl.amount, notes: tpl.notes || '', accountId: tpl.accountId, toAccountId: tpl.toAccountId });
                         setIsTransferOpen(true);
                       }}
-                      className="flex-shrink-0 px-3 py-1.5 rounded-xl text-left active:opacity-80 bg-[var(--primary-50)] dark:bg-[var(--primary-900)]/30 border border-[var(--primary-200)] dark:border-[var(--primary-700)]"
+                      className="shrink-0 px-3 py-1.5 rounded-xl text-left active:opacity-80 bg-(--primary-50) dark:bg-(--primary-900)/30 border border-(--primary-200) dark:border-(--primary-700)"
                     >
                       <span className="block text-xs font-medium text-gray-700 dark:text-gray-200">{tpl.label}</span>
                       <span className="block text-xs text-gray-400 dark:text-gray-500">{new Intl.NumberFormat().format(tpl.amount)}</span>
@@ -1471,9 +1471,9 @@ const App = () => {
           <div className="mb-3" />
           <TagExpenseHeatmap transactions={transactions} allTags={allTags} filterYears={filterYears} />
           <div className="mb-3" />
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-3 shadow-sm">
+          <div className="bg-white dark:bg-gray-900 rounded-xl p-3 shadow-xs">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-base font-bold text-[var(--primary-600)] dark:text-[var(--primary-400)]">Balance</h2>
+              <h2 className="text-base font-bold text-(--primary-600) dark:text-(--primary-400)">Balance</h2>
               <div className="flex gap-2">
                 <button onClick={() => setIsRemindersOpen(true)}
                   className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs font-medium active:bg-gray-200">
@@ -1504,7 +1504,7 @@ const App = () => {
                   onClick={() => setBalanceView(v)}
                   className={`flex-1 py-2 text-xs font-medium transition-colors ${
                     balanceView === v
-                      ? 'bg-[var(--primary-500)] text-white'
+                      ? 'bg-(--primary-500) text-white'
                       : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
                   }`}
                 >
@@ -1553,7 +1553,7 @@ const App = () => {
                             </td>
                             <td className="border border-gray-300 dark:border-gray-600 p-2 text-right text-green-600 dark:text-green-400">{new Intl.NumberFormat().format(row.income)}</td>
                             <td className="border border-gray-300 dark:border-gray-600 p-2 text-right text-red-600 dark:text-red-400">{new Intl.NumberFormat().format(row.expense)}</td>
-                            <td className={`border border-gray-300 dark:border-gray-600 p-2 text-right font-bold ${net >= 0 ? 'text-[var(--primary-600)] dark:text-[var(--primary-400)]' : 'text-red-600 dark:text-red-400'}`}>
+                            <td className={`border border-gray-300 dark:border-gray-600 p-2 text-right font-bold ${net >= 0 ? 'text-(--primary-600) dark:text-(--primary-400)' : 'text-red-600 dark:text-red-400'}`}>
                               {new Intl.NumberFormat().format(net)}
                             </td>
                           </tr>
@@ -1565,7 +1565,7 @@ const App = () => {
                       <td className="border border-gray-300 dark:border-gray-600 p-2">Total</td>
                       <td className="border border-gray-300 dark:border-gray-600 p-2 text-right text-green-600 dark:text-green-400">{new Intl.NumberFormat().format(balanceTotals.income)}</td>
                       <td className="border border-gray-300 dark:border-gray-600 p-2 text-right text-red-600 dark:text-red-400">{new Intl.NumberFormat().format(balanceTotals.expense)}</td>
-                      <td className={`border border-gray-300 dark:border-gray-600 p-2 text-right ${(balanceTotals.income - balanceTotals.expense) >= 0 ? 'text-[var(--primary-600)] dark:text-[var(--primary-400)]' : 'text-red-600 dark:text-red-400'}`}>
+                      <td className={`border border-gray-300 dark:border-gray-600 p-2 text-right ${(balanceTotals.income - balanceTotals.expense) >= 0 ? 'text-(--primary-600) dark:text-(--primary-400)' : 'text-red-600 dark:text-red-400'}`}>
                         {new Intl.NumberFormat().format(balanceTotals.income - balanceTotals.expense)}
                       </td>
                     </tr>

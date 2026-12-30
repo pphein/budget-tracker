@@ -13,8 +13,8 @@ const MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct
 
 const Section = ({ title }) => (
   <div className="flex items-center gap-2 mt-5 mb-3">
-    <div className="w-1 h-4 rounded-full bg-[var(--primary-500)]" />
-    <p className="text-xs font-bold text-[var(--primary-600)] dark:text-[var(--primary-400)] uppercase tracking-wider">{title}</p>
+    <div className="w-1 h-4 rounded-full bg-(--primary-500)" />
+    <p className="text-xs font-bold text-(--primary-600) dark:text-(--primary-400) uppercase tracking-wider">{title}</p>
   </div>
 );
 
@@ -22,13 +22,13 @@ const StatCard = ({ label, value, sub, color }) => {
   const colorMap = {
     green:   'bg-green-50  dark:bg-green-900/20  border-green-200  dark:border-green-800',
     red:     'bg-red-50    dark:bg-red-900/20    border-red-200    dark:border-red-800',
-    primary: 'bg-[var(--primary-50)] dark:bg-[var(--primary-900)]/20 border-[var(--primary-200)] dark:border-[var(--primary-800)]',
+    primary: 'bg-(--primary-50) dark:bg-(--primary-900)/20 border-(--primary-200) dark:border-(--primary-800)',
     neutral: 'bg-gray-50   dark:bg-gray-800       border-gray-200   dark:border-gray-700',
   };
   const valMap = {
     green:   'text-green-600   dark:text-green-400',
     red:     'text-red-600     dark:text-red-400',
-    primary: 'text-[var(--primary-600)] dark:text-[var(--primary-400)]',
+    primary: 'text-(--primary-600) dark:text-(--primary-400)',
     neutral: 'text-gray-700    dark:text-gray-200',
   };
   return (
@@ -331,7 +331,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
       {/* Header */}
       <div
         ref={headerRef}
-        className="flex items-center justify-between px-4 py-3 flex-shrink-0"
+        className="flex items-center justify-between px-4 py-3 shrink-0"
         style={{ background: 'var(--primary-500)' }}
       >
         <div>
@@ -440,9 +440,9 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
               <table className="w-full text-xs border-collapse">
                 <thead>
                   <tr style={{ background: 'var(--primary-50)' }}>
-                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-left text-[var(--primary-600)] dark:text-[var(--primary-400)]">Category</th>
-                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-[var(--primary-600)] dark:text-[var(--primary-400)]">Amount</th>
-                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-[var(--primary-600)] dark:text-[var(--primary-400)]">%</th>
+                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-left text-(--primary-600) dark:text-(--primary-400)">Category</th>
+                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-(--primary-600) dark:text-(--primary-400)">Amount</th>
+                    <th className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-(--primary-600) dark:text-(--primary-400)">%</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -450,7 +450,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
                     <tr key={name} className={i % 2 === 0 ? 'bg-white dark:bg-gray-900' : 'bg-gray-50 dark:bg-gray-800/60'}>
                       <td className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-gray-700 dark:text-gray-300 font-medium">{name}</td>
                       <td className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-gray-700 dark:text-gray-300">{fmt(val)}</td>
-                      <td className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-[var(--primary-600)] dark:text-[var(--primary-400)] font-medium">
+                      <td className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-(--primary-600) dark:text-(--primary-400) font-medium">
                         {expense > 0 ? ((val / expense) * 100).toFixed(1) : 0}%
                       </td>
                     </tr>
@@ -470,9 +470,9 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
                 <button
                   key={t}
                   onClick={() => setTrendTag(t)}
-                  className={`flex-shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                  className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
                     activeTrendTag === t
-                      ? 'bg-[var(--primary-500)] text-white'
+                      ? 'bg-(--primary-500) text-white'
                       : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
                   }`}
                 >{t}</button>
@@ -509,7 +509,7 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
                 <thead>
                   <tr style={{ background: 'var(--primary-500)' }}>
                     {['Month','Income','Expense','Net','Cumulative'].map((h, i) => (
-                      <th key={h} className={`border border-[var(--primary-400)] px-2 py-2 font-semibold text-white ${i === 0 ? 'text-left' : 'text-right'}`}>{h}</th>
+                      <th key={h} className={`border border-(--primary-400) px-2 py-2 font-semibold text-white ${i === 0 ? 'text-left' : 'text-right'}`}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -521,10 +521,10 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
                         <td className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-gray-700 dark:text-gray-300 font-medium whitespace-nowrap">{row.label}</td>
                         <td className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-green-600 dark:text-green-400 font-medium">{fmt(row.income)}</td>
                         <td className="border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-red-600 dark:text-red-400 font-medium">{fmt(row.expense)}</td>
-                        <td className={`border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right font-bold ${row.net >= 0 ? 'text-[var(--primary-600)] dark:text-[var(--primary-400)]' : 'text-red-600 dark:text-red-400'}`}>
+                        <td className={`border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right font-bold ${row.net >= 0 ? 'text-(--primary-600) dark:text-(--primary-400)' : 'text-red-600 dark:text-red-400'}`}>
                           {row.net < 0 ? '-' : ''}{fmt(row.net)}
                         </td>
-                        <td className={`border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-xs font-semibold ${carryOver >= 0 ? 'text-[var(--primary-600)] dark:text-[var(--primary-400)]' : 'text-red-600 dark:text-red-400'}`}>
+                        <td className={`border border-gray-200 dark:border-gray-700 px-2 py-1.5 text-right text-xs font-semibold ${carryOver >= 0 ? 'text-(--primary-600) dark:text-(--primary-400)' : 'text-red-600 dark:text-red-400'}`}>
                           {carryOver < 0 ? '-' : ''}{fmt(carryOver)}
                         </td>
                       </tr>
@@ -533,14 +533,14 @@ const MonthlyReportModal = ({ isOpen, onClose, transactions, filterYears, filter
                 </tbody>
                 <tfoot>
                   <tr style={{ background: 'var(--primary-50)' }}>
-                    <td className="border border-gray-200 dark:border-gray-700 px-2 py-2 font-bold text-[var(--primary-700)] dark:text-[var(--primary-300)]">Total</td>
+                    <td className="border border-gray-200 dark:border-gray-700 px-2 py-2 font-bold text-(--primary-700) dark:text-(--primary-300)">Total</td>
                     <td className="border border-gray-200 dark:border-gray-700 px-2 py-2 text-right font-bold text-green-600 dark:text-green-400">
                       {fmt(balanceRows.reduce((s, r) => s + r.income, 0))}
                     </td>
                     <td className="border border-gray-200 dark:border-gray-700 px-2 py-2 text-right font-bold text-red-600 dark:text-red-400">
                       {fmt(balanceRows.reduce((s, r) => s + r.expense, 0))}
                     </td>
-                    <td colSpan={2} className="border border-gray-200 dark:border-gray-700 px-2 py-2 text-right font-bold text-[var(--primary-600)] dark:text-[var(--primary-400)]">
+                    <td colSpan={2} className="border border-gray-200 dark:border-gray-700 px-2 py-2 text-right font-bold text-(--primary-600) dark:text-(--primary-400)">
                       {(() => { const t = balanceRows.reduce((s, r) => s + r.net, 0); return `${t < 0 ? '-' : ''}${fmt(t)}`; })()}
                     </td>
                   </tr>
